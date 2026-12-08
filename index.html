@@ -26,13 +26,13 @@ h2{font-size:clamp(24px,4vw,30px);font-weight:600}
 h3{font-size:18px;font-weight:600}
 p{margin:0}
 a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px) 40px;display:grid;gap:26px 44px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;grid-template-areas:"head panel" "mem panel";align-items:start}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px) 40px;display:grid;gap:26px 44px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto 1fr auto;grid-template-areas:"head panel" "mem panel" ". foot";align-items:start}
 .head{grid-area:head;display:grid;gap:12px;justify-items:center;text-align:center}
 .mem{grid-area:mem;display:grid;gap:14px;justify-items:center;text-align:center}
 .panel{grid-area:panel;display:grid;gap:18px}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "panel" "mem"}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "panel" "mem" "foot"}}
 /* Without a photo or video there is no left column */
-.wrap.solo{max-width:640px;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "panel"}
+.wrap.solo{max-width:640px;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "panel" "foot"}
 .ph img:not([src]){visibility:hidden}
 .facts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chip{padding:6px 12px;border-radius:999px;background:rgba(255,250,243,.12);border:1px solid rgba(255,250,243,.22);font-size:14px}
@@ -104,22 +104,34 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* Personal page: where things stand */
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
-.steps li>span:last-child{padding-top:3px}
+.steps>li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
+.steps>li>span:last-child{padding-top:3px}
 .steps .grow{display:grid;gap:6px;flex:1}
 .steps .dot{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 15px Fredoka,system-ui,sans-serif;border:2px solid var(--line);color:var(--muted)}
 .steps .done .dot{background:var(--pine);border-color:var(--pine);color:#fff}
 .steps .now .dot{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 /* The ideas step shows either what to do or that it is done */
-#st-ideas .dot svg,#st-ideas.done .dot .n,#st-ideas .did,#st-ideas.done .todo{display:none}
-#st-ideas.done .dot svg{display:block}#st-ideas.done .did{display:inline}
+/* Step 2 shows what to do, the editor while writing, or that it is done */
+#st-ideas .dot svg,#st-ideas.done .dot .n,#st-ideas .did,#st-ideas.done .todo,#st-ideas .slot,#st-ideas.writing .open{display:none}
+#st-ideas.done .dot svg{display:block}#st-ideas.done .did{display:inline}#st-ideas.writing .slot{display:block}
 .steps .todo{display:block}
+.slot .hintbox{background:none;padding:0}
+.slot .hintbox label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+textarea.grow{resize:none;overflow:hidden}
+.roster{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.roster li{padding:3px 11px;border-radius:999px;font-size:14px;font-weight:600;border:1.5px dashed #cdb8ac;color:var(--muted)}
+.roster li.in{background:var(--pine);border:1.5px solid var(--pine);color:#fff}
+.roster li.in::before{content:"✓ "}
+/* The video, up among the facts: the draw's own photo and label */
+.vchip{background:var(--paper);color:var(--ink);border:0;padding:3px 14px 3px 3px;min-height:34px;font:600 14px Fredoka,system-ui,sans-serif;gap:7px;white-space:normal;text-align:left}
+.vchip img{width:34px;height:26px;object-fit:cover;border:2px solid #fff;border-radius:3px;transform:rotate(-6deg);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.vchip:not(.with-photo) img{display:none}.vchip:not(.with-photo){padding-left:12px}
+/* With two columns the video is already in sight under the header */
+@media(min-width:861px){.vchip{display:none}}
 .linkish{all:unset;cursor:pointer;color:var(--pine);text-decoration:underline;text-underline-offset:2px}
 .linkish:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.steps li:not(.done):not(.now){color:var(--muted)}
-.bar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar span{display:block;height:100%;width:0;background:var(--pine);border-radius:4px;transition:width .4s}
-.keep{font-size:14px;text-align:center;color:rgba(255,250,243,.75);padding:0 8px}
+.steps>li:not(.done):not(.now){color:var(--muted)}
+.keep{grid-area:foot;margin:0;font-size:14px;text-align:center;color:rgba(255,250,243,.75);padding:0 8px}
 .keep a,.keep button{all:unset;cursor:pointer;color:var(--paper);text-decoration:underline;text-underline-offset:2px}
 .keep a:focus-visible,.keep button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
@@ -243,11 +255,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
           <li class="done"><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Te has apuntado.</b></span></li>
           <li id="st-ideas"><span class="dot"><span class="n">2</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span class="grow">
             <span class="todo"><b>Deja tus ideas de regalo.</b> Las verá quien te regale.</span>
-            <span class="todo"><button class="pine small" type="button" id="me-write">Escribir mis ideas</button></span>
-            <span class="did"><b>Has dejado tus ideas.</b> <button class="linkish" type="button" id="me-change">Cambiarlas</button></span></span></li>
-          <li id="st-draw"><span class="dot">3</span><span class="grow"><b>Cuando esté todo el mundo, hacemos el sorteo.</b> <span id="me-count"></span>
-            <span class="bar" aria-hidden="true"><span id="me-bar"></span></span>
-            <span class="muted" id="me-missing"></span></span></li>
+            <span class="todo open"><button class="pine small" type="button" id="me-write">Escribir mis ideas</button></span>
+            <span class="did"><b>Has dejado tus ideas.</b> <button class="linkish" type="button" id="me-change">Cambiarlas</button></span>
+            <span class="slot" id="ideas-slot"></span></span></li>
+          <li id="st-draw"><span class="dot">3</span><span class="grow"><b>Cuando esté todo el mundo, hacemos el sorteo.</b>
+            <span class="muted" id="me-count"></span>
+            <ul class="roster" id="me-roster"></ul></span></li>
           <li><span class="dot">4</span><span><b>Abrirás tu sobre</b> aquí mismo.</span></li>
         </ol>
       </div>
@@ -292,20 +305,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
         </div>
       </div>
 
-      <div class="card">
-        <div class="sec">
-          <div class="hintbox">
-            <label for="me-hints" style="margin:0"><h3>Tus ideas de regalo</h3></label>
-            <textarea id="me-hints" maxlength="500" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea>
-            <div class="row"><button class="pine small" type="button" id="me-save">Guardar</button><span class="status" id="me-status"></span></div>
-          </div>
-        </div>
-        <div class="sec">
-          <h3>Quién participa</h3>
-          <ul class="names" id="me-people"></ul>
+      <!-- Your ideas: inside step 2 while waiting for the draw, in this card once it is done -->
+      <div class="card" id="ideas-card" hidden>
+        <div class="hintbox" id="ideas-box">
+          <label for="me-hints" style="margin:0"><h3>Tus ideas de regalo</h3></label>
+          <textarea id="me-hints" maxlength="500" rows="3" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea>
+          <div class="row"><button class="pine small" type="button" id="me-save">Guardar</button><span class="status" id="me-status"></span></div>
         </div>
       </div>
-      <p class="keep">¿Vas a abrir el sobre en otro móvil? Guárdate tu enlace: <a id="me-wa" target="_blank" rel="noopener">mándatelo por WhatsApp</a> o <button type="button" id="me-copy">cópialo</button>.</p>
     </div>
 
     <!-- Organizer -->
@@ -372,6 +379,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
       </details>
     </div>
   </section>
+  <!-- At the very end of the page, under the video too on a phone -->
+  <p class="keep" id="me-keep" hidden>¿Vas a abrir el sobre en otro móvil? Guárdate tu enlace: <a id="me-wa" target="_blank" rel="noopener">mándatelo por WhatsApp</a> o <button type="button" id="me-copy">cópialo</button>.</p>
 </main>
 
 <script>
@@ -382,7 +391,7 @@ const SITE = location.origin + location.pathname;
 const STORE = "santa-v3";
 const $ = (id) => document.getElementById(id);
 const VIEWS = ["v-loading", "v-error", "v-home", "v-join", "v-me", "v-admin"];
-const show = (v) => VIEWS.forEach((x) => { $(x).hidden = x !== v; });
+const show = (v) => { VIEWS.forEach((x) => { $(x).hidden = x !== v; }); $("me-keep").hidden = v !== "v-me"; };
 
 // This device remembers the draws it organizes and the people who joined from it.
 // Several people can share one phone (a couple, grandparents, the kids), so "mine" is keyed by person:
@@ -467,6 +476,17 @@ async function memory(g) {
   $("m-cap").textContent = g.caption || ""; $("m-cap").hidden = !g.caption;
   $("m-img").alt = g.caption || "Foto de recuerdo";
   $("m-video").hidden = !hasVideo;
+  if (hasVideo) {
+    const c = document.createElement("button"); c.type = "button"; c.className = "chip vchip" + (hasPhoto ? " with-photo" : "");
+    const img = document.createElement("img"); img.alt = "";
+    const tri = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tri.setAttribute("width", "10"); tri.setAttribute("height", "10"); tri.setAttribute("viewBox", "0 0 16 16"); tri.setAttribute("aria-hidden", "true");
+    tri.innerHTML = '<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>';
+    const t = document.createElement("span"); t.textContent = g.photo_label || "Ver el vídeo";
+    c.append(img, tri, t);
+    c.addEventListener("click", () => $("mem").scrollIntoView({ behavior: "smooth", block: "start" }));
+    $("facts").append(c); $("facts").hidden = false;
+    if (hasPhoto) photoOf(g.code).then((src) => { if (src) img.src = src; });
+  }
   $("m-video-a").hidden = !g.video_url; $("m-video-a").href = g.video_url || "";
   $("m-down-a").hidden = !g.download_url; $("m-down-a").href = g.download_url || "";
   if (hasPhoto) { const src = await photoOf(g.code); if (src) $("m-img").src = src; }
@@ -596,16 +616,20 @@ async function viewMe(token, quiet) {
   myLink = link("p", token);
   // How many have picked their name, and who is still missing
   const all = m.group.people.length, out = m.group.free || [], inside = all - out.length;
-  $("me-count").textContent = out.length ? "Se han apuntado " + inside + " de " + all + "." : "Ya os habéis apuntado todos: solo falta que quien organiza sortee.";
-  $("me-bar").style.width = (all ? Math.round(100 * inside / all) : 0) + "%";
-  $("me-missing").textContent = out.length ? "Faltan: " + out.join(", ") : "";
+  $("me-count").textContent = out.length ? "Ya se han apuntado " + inside + " de " + all + ":" : "Ya os habéis apuntado todos: solo falta que quien organiza sortee.";
+  const roster = $("me-roster"); roster.textContent = "";
+  m.group.people.forEach((n) => { const li = document.createElement("li"); li.textContent = n; if (!out.includes(n)) li.className = "in"; roster.append(li); });
   $("me-wa").href = wa("Mi enlace del " + (m.group.title || "Amigo Invisible") + ", para abrir mi sobre (no lo compartas): " + link("p", token));
   // The organizer can repeat or undo the draw after people have looked: say so, or they will shop for the wrong person
   $("me-undone").hidden = !(known.seen && !m.receiver);
   $("env-changed").hidden = !(known.seen && m.receiver && known.seen !== m.receiver.name);
   if (document.activeElement !== $("me-hints") && !$("me-hints").dataset.dirty) $("me-hints").value = m.hints || "";
   ideasStep(!!m.hints);
-  names($("me-people"), m.group.people);
+  // Before the draw the ideas are step 2 of the list; after it, they get a card of their own
+  const box = $("ideas-box");
+  if (m.receiver) { $("ideas-card").append(box); } else { $("ideas-slot").append(box); }
+  $("ideas-card").hidden = !m.receiver;
+  grow($("me-hints"));
   const r = m.receiver;
   $("me-wait").hidden = !!r; $("me-env").hidden = !r;
   if (r) {
@@ -645,11 +669,18 @@ $("me-copy").addEventListener("click", (e) => copy(e.target, myLink));
 // Leaving ideas is the one thing people can do while they wait: it is "your turn" until done, then the draw is
 function ideasStep(done) {
   $("st-ideas").classList.toggle("done", done); $("st-ideas").classList.toggle("now", !done);
+  if (done) $("st-ideas").classList.remove("writing");
   $("st-draw").classList.toggle("now", done);
 }
-const toIdeas = () => { $("me-hints").scrollIntoView({ behavior: "smooth", block: "center" }); $("me-hints").focus({ preventScroll: true }); };
-$("me-write").addEventListener("click", toIdeas);
-$("me-change").addEventListener("click", toIdeas);
+// Text boxes grow with what is written, so a long list is never cut off
+function grow(t) { t.classList.add("grow"); t.style.height = "auto"; if (t.scrollHeight) t.style.height = t.scrollHeight + 4 + "px"; }
+const write = () => {
+  $("st-ideas").classList.remove("done"); $("st-ideas").classList.add("writing", "now"); $("st-draw").classList.remove("now");
+  grow($("me-hints")); $("me-hints").focus();
+};
+$("me-write").addEventListener("click", write);
+$("me-change").addEventListener("click", write);
+["me-hints", "j-hints"].forEach((id) => $(id).addEventListener("input", (e) => grow(e.target)));
 $("me-hints").addEventListener("input", (e) => { e.target.dataset.dirty = "1"; $("me-status").textContent = ""; });
 $("me-save").addEventListener("click", async () => {
   const st = $("me-status"); st.textContent = "Guardando…";
