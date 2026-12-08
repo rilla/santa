@@ -17,11 +17,11 @@ const card = await import("../api/card.js");
 
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 const site = "https://santa.rilla.es";
-let code;
+let code, admin;
 
 before(async () => {
   const g = await rpc("create_group", { p_title: 'Navidad "en casa" <2026>', p_budget: "30 €", p_day: null, p_place: "" });
-  code = g.code;
+  code = g.code; admin = g.admin;
   await rpc("admin_update", { p_admin: g.admin, p_title: 'Navidad "en casa" <2026>', p_budget: "30 €", p_day: null, p_place: "", p_intro: "¡Este año también hay amigo invisible!" });
   await rpc("admin_set_memory", { p_admin: g.admin, p_photo: PNG, p_photo_label: "Primera Estrofa", p_caption: "", p_video_url: "", p_download_url: "" });
 });
@@ -51,4 +51,18 @@ test("the card is a 1200x630 PNG", async () => {
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
   if (process.env.SAVE_CARD) writeFileSync(process.env.SAVE_CARD, png);
+});
+
+test("the card never fetches a photo given as an address", async () => {
+  const fetched = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (url, ...rest) => { fetched.push(String(url)); return real(url, ...rest); };
+  try {
+    await rpc("admin_set_memory", { p_admin: admin, p_photo: "https://internal.example/secret.png", p_photo_label: "", p_caption: "", p_video_url: "", p_download_url: "" });
+    const r = await card.GET(new Request(`${site}/api/card?code=${code}`));
+    assert.equal(r.headers.get("content-type"), "image/png");
+    assert.ok(!fetched.some((u) => u.includes("internal.example")), "the photo address was fetched");
+  } finally {
+    globalThis.fetch = real;
+  }
 });

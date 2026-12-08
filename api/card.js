@@ -25,7 +25,9 @@ export async function GET(request) {
   const title = (g && g.title) || "Amigo Invisible";
   const intro = (g && g.intro) || DEFAULT_INTRO;
   const label = (g && g.photo_label) || "";
-  const photo = g && g.has_photo ? await rpc("group_photo", { p_code: code }).catch(() => null) : null;
+  const stored = g && g.has_photo ? await rpc("group_photo", { p_code: code }).catch(() => null) : null;
+  // Only photos stored in the draw itself: an address would have this server fetch whatever an organizer typed
+  const photo = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(stored || "") ? stored : null;
 
   const polaroid = photo && box(
     { flexDirection: "column", flexShrink: 0, background: "#fff", padding: "16px 16px 24px", borderRadius: 8, transform: "rotate(-3deg)", boxShadow: "0 24px 48px rgba(0,0,0,.35)" },
