@@ -221,11 +221,11 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <div class="picks" id="j-names" role="radiogroup" aria-label="Tu nombre"></div>
         <div id="j-ideas" hidden><label for="j-hints">Ideas para quien te regale <span class="muted">(opcional)</span></label><textarea id="j-hints" maxlength="500" rows="3" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea></div>
         <span class="status err" id="j-status"></span>
-        <div class="go"><button class="gold big" type="submit" id="j-go" disabled>Toca tu nombre</button></div>
+        <div class="go"><button class="gold big" type="submit" id="j-go" disabled>Apuntarme</button></div>
       </form>
       <p class="muted" id="j-none" hidden></p>
       <div class="sec" id="j-others">
-        <h3>Ya han entrado</h3>
+        <h3>Ya se han apuntado</h3>
         <ul class="names" id="j-people"></ul>
         <p class="muted" id="j-empty">Todavía nadie. ¡Sé el primero!</p>
       </div>
@@ -237,7 +237,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <h2 id="me-hi"></h2>
         <p class="note" id="me-undone" hidden>Quien organiza ha deshecho el sorteo, así que lo que viste en tu sobre ya no vale. Cuando se vuelva a sortear, abre tu sobre otra vez.</p>
         <ol class="steps">
-          <li class="done"><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Has elegido tu nombre.</b></span></li>
+          <li class="done"><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Te has apuntado.</b></span></li>
           <li class="now"><span class="dot">2</span><span class="grow"><b>Falta el sorteo.</b> <span id="me-count"></span>
             <span class="bar" aria-hidden="true"><span id="me-bar"></span></span>
             <span class="muted" id="me-missing"></span></span></li>
@@ -313,18 +313,18 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
       </div>
       <div class="sec">
         <h3><span class="num">1</span>Quién participa <span class="muted" id="a-count"></span></h3>
-        <p class="muted">Escribe los nombres tal como os llamáis en familia. Cada uno elegirá el suyo de esta lista. Incluye el tuyo si participas.</p>
+        <p class="muted">Escribe los nombres tal como os llamáis en familia. Cada uno se apuntará tocando el suyo. Incluye el tuyo si participas.</p>
         <form class="row" id="a-add" style="flex-wrap:nowrap"><input id="a-add-in" maxlength="400" placeholder="Marta, Pepe, la abuela…" aria-label="Nombres que añadir, separados por comas"><button class="pine small" type="submit">Añadir</button></form>
         <span class="status" id="a-add-status"></span>
         <ul class="people" id="a-people"></ul>
         <p class="muted" id="a-empty">La lista está vacía.</p>
-        <p class="muted" style="font-size:14px" id="a-people-help">Si alguien no puede entrar o pierde su enlace, mándaselo con «Su enlace». No lo abras tú, o verás a quién le regala.</p>
+        <p class="muted" style="font-size:14px" id="a-people-help">Si alguien no puede apuntarse o pierde su enlace, mándaselo con «Su enlace». No lo abras tú, o verás a quién le regala.</p>
       </div>
       <div class="sec">
         <h3><span class="num">2</span>Invita a la familia</h3>
         <p class="muted">Manda este enlace al grupo de la familia. Cada uno toca su nombre y deja sus ideas de regalo.</p>
         <div class="linkbox"><code id="a-join"></code><button class="pine small" type="button" id="a-join-copy">Copiar</button><a class="btn ghost small" id="a-join-wa" target="_blank" rel="noopener">WhatsApp</a></div>
-        <div class="row"><a class="btn ghost small" id="a-join-me" href="#">Elegir mi nombre</a></div>
+        <div class="row"><a class="btn ghost small" id="a-join-me" href="#">Apuntarme</a></div>
       </div>
       <div class="sec">
         <h3><span class="num">3</span>El sorteo</h3>
@@ -361,7 +361,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
             <div><label for="e-budget">Presupuesto</label><input id="e-budget" maxlength="30"></div>
             <div><label for="e-day">Día del intercambio</label><input id="e-day" type="date"></div>
             <div class="full"><label for="e-place">Dónde y cuándo</label><input id="e-place" maxlength="80"></div>
-            <div class="full"><label for="e-intro">Invitación</label><input id="e-intro" maxlength="160" placeholder="¡Este año también hay amigo invisible! Elige tu nombre y deja tus ideas de regalo."><p class="muted" style="font-size:14px;margin-top:4px">Sale en la tarjeta que muestra WhatsApp al compartir el enlace del grupo.</p></div>
+            <div class="full"><label for="e-intro">Invitación</label><input id="e-intro" maxlength="160" placeholder="¡Este año también hay amigo invisible! Apúntate y deja tus ideas de regalo."><p class="muted" style="font-size:14px;margin-top:4px">Sale en la tarjeta que muestra WhatsApp al compartir el enlace del grupo.</p></div>
           </div>
           <div class="row"><button class="pine small" type="submit">Guardar</button><span class="status" id="e-status"></span></div>
         </form>
@@ -406,7 +406,7 @@ const ERR = {
   ALREADY_DRAWN: "El sorteo ya se ha hecho. Pide a quien organiza tu enlace personal.",
   BAD_NAME: "Los nombres pueden tener hasta 40 letras.",
   NAME_TAKEN: "Ese nombre ya está en la lista. Añade un apellido o una inicial.",
-  ALREADY_CLAIMED: "Alguien acaba de elegir ese nombre. Si eras tú, pide a quien organiza tu enlace personal.",
+  ALREADY_CLAIMED: "Alguien acaba de apuntarse con ese nombre. Si eras tú, pide a quien organiza tu enlace personal.",
   NOT_ON_LIST: "Ese nombre ya no está en la lista. Recarga la página.",
   FULL: "Este sorteo ya tiene el máximo de 60 personas.",
   TOO_FEW: "Hacen falta al menos 3 personas para sortear.",
@@ -529,16 +529,16 @@ async function viewJoin(code) {
   here.forEach((p) => {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.className = "pn"; n.textContent = p.name;
-    const a = document.createElement("a"); a.className = "btn pine small"; a.href = "#p=" + p.token; a.textContent = g.drawn ? "Soy " + p.name : "Ver su página";
+    const a = document.createElement("a"); a.className = "btn pine small"; a.href = "#p=" + p.token; a.textContent = g.drawn ? "Soy " + p.name : "Ver tu página";
     li.append(n, a); ul.append(li);
   });
   $("j-here").hidden = !here.length;
-  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : "Desde este móvil ya ha entrado";
+  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : here.length > 1 ? "Desde este móvil ya os habéis apuntado" : "Desde este móvil ya te has apuntado";
   const free = g.drawn ? [] : g.free;
   $("j-form").hidden = !free.length;
-  $("j-form-h").textContent = here.length ? "¿Eres otra persona? Toca tu nombre" : "¿Quién eres?";
+  $("j-form-h").textContent = here.length ? "¿Eres otra persona? Apúntate aquí" : "¿Quién eres?";
   $("j-none").hidden = g.drawn || free.length > 0;
-  $("j-none").textContent = g.people.length ? "Ya han entrado todos los de la lista. Si falta tu nombre, pídele a quien organiza que te añada."
+  $("j-none").textContent = g.people.length ? "Ya se ha apuntado toda la lista. Si falta tu nombre, pídele a quien organiza que te añada."
     : "Quien organiza todavía no ha escrito la lista de participantes. Vuelve a abrir el enlace en un rato.";
   picked = null; pickList(free);
   const inside = g.people.filter((n) => !g.free.includes(n));
@@ -555,17 +555,17 @@ function pickList(free) {
     b.addEventListener("click", () => {
       picked = n;
       box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
-      $("j-go").disabled = false; $("j-go").textContent = "Soy " + n + ", entrar"; $("j-status").textContent = "";
+      $("j-go").disabled = false; $("j-go").textContent = "Apuntarme como " + n; $("j-status").textContent = "";
       $("j-ideas").hidden = false;
     });
     box.append(b);
   });
-  $("j-go").disabled = true; $("j-go").textContent = "Toca tu nombre"; $("j-ideas").hidden = true;
+  $("j-go").disabled = true; $("j-go").textContent = "Apuntarme"; $("j-ideas").hidden = true;
 }
 $("j-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!picked) return;
-  const st = $("j-status"); st.textContent = "Entrando…"; st.className = "status";
+  const st = $("j-status"); st.textContent = "Apuntándote…"; st.className = "status";
   try {
     const r = await rpc("claim", { p_code: joinCode, p_name: picked, p_hints: $("j-hints").value });
     L.mine[r.token] = { code: joinCode, name: picked, title: $("t-title").textContent }; keep();
@@ -582,11 +582,11 @@ async function viewMe(token, quiet) {
   meToken = token; head(m.group);
   const known = L.mine[token] || {};
   L.mine[token] = { ...known, code: m.group.code, name: m.name, title: m.group.title }; keep();
-  $("me-hi").textContent = "¡Ya estás dentro, " + m.name + "!";
+  $("me-hi").textContent = "¡Listo, " + m.name + "!";
   myLink = link("p", token);
   // How many have picked their name, and who is still missing
   const all = m.group.people.length, out = m.group.free || [], inside = all - out.length;
-  $("me-count").textContent = out.length ? "Han entrado " + inside + " de " + all + "." : "Ya estáis todos: solo falta que quien organiza sortee.";
+  $("me-count").textContent = out.length ? "Se han apuntado " + inside + " de " + all + "." : "Ya os habéis apuntado todos: solo falta que quien organiza sortee.";
   $("me-bar").style.width = (all ? Math.round(100 * inside / all) : 0) + "%";
   $("me-missing").textContent = out.length ? "Faltan: " + out.join(", ") : "";
   $("me-wa").href = wa("Mi enlace del " + (m.group.title || "Amigo Invisible") + ", para abrir mi sobre (no lo compartas): " + link("p", token));
@@ -652,9 +652,9 @@ function renderAdmin(a) {
   $("a-self").textContent = self;
   $("a-self-wa").href = wa("Mi enlace para organizar el " + t + " (no lo compartas): " + self);
   $("a-join").textContent = join;
-  $("a-join-wa").href = wa("¡Apuntaos al " + t + "! Entrad aquí, tocad vuestro nombre y dejad vuestras ideas de regalo:\n" + join);
+  $("a-join-wa").href = wa("¡Apuntaos al " + t + " y dejad vuestras ideas de regalo!\n" + join);
   $("a-join-me").href = "#g=" + g.code;
-  $("a-join-me").textContent = hereIn(g.code).length ? "Ver mi sobre" : "Elegir mi nombre";
+  $("a-join-me").textContent = hereIn(g.code).length ? "Ver mi sobre" : "Apuntarme";
   ["title", "budget", "place", "intro"].forEach((k) => { const el = $("e-" + k); if (document.activeElement !== el) el.value = g[k] || ""; });
   if (document.activeElement !== $("e-day")) $("e-day").value = g.day || "";
   if (!$("m-edit").dataset.dirty) {
@@ -670,7 +670,7 @@ function renderAdmin(a) {
     const n = document.createElement("span"); n.className = "pn"; n.textContent = p.name;
     const s = document.createElement("small");
     if (p.claimed) s.textContent = p.has_hints ? "con ideas" : "sin ideas";
-    else { s.textContent = g.drawn ? "no ha entrado: mándale su enlace" : "todavía no ha entrado"; s.className = "pending"; }
+    else { s.textContent = g.drawn ? "no se apuntó: mándale su enlace" : "todavía no se ha apuntado"; s.className = "pending"; }
     n.append(s);
     const acts = document.createElement("div"); acts.className = "acts";
     // Sent straight to WhatsApp, so the organizer never has the link in their own browser
@@ -701,10 +701,10 @@ function renderAdmin(a) {
   const n = a.people.length, out = a.people.filter((p) => !p.claimed).length;
   $("a-note").textContent = g.drawn
     ? "¡Sorteo hecho! Avisa al grupo: cada uno abre su enlace (o el del grupo, desde el móvil con el que entró) y verá su sobre."
-      + (out ? " A quien no había entrado, mándale su enlace con «Su enlace»: elegir nombre ya está cerrado." : "")
+      + (out ? " A quien no se apuntó, mándale su enlace con «Su enlace»: desde el enlace del grupo ya no se puede." : "")
     : n < 3 ? "Cuando haya al menos 3 personas en la lista podrás sortear."
-    : out ? "Puedes sortear ya: entra toda la lista. Pero " + (out === 1 ? "1 persona no ha" : out + " personas no han") + " elegido su nombre; después del sorteo ya no podrán, y tendrás que mandarles su enlace."
-    : "Ya han entrado todos. Sortea: a cada uno le tocará otra persona, nunca él mismo, y nadie más lo sabrá.";
+    : out ? "Puedes sortear ya: entra toda la lista. Pero " + (out === 1 ? "1 persona no se ha" : out + " personas no se han") + " apuntado; después del sorteo tendrás que mandarles su enlace."
+    : "Ya se han apuntado todos. Sortea: a cada uno le tocará otra persona, nunca él mismo, y nadie más lo sabrá.";
   $("a-draw").disabled = n < 3;
   // After the draw the job is telling the group; repeating it is the exception, so it steps back
   $("a-draw").textContent = $("a-draw").dataset.label = g.drawn ? "Repetir el sorteo" : "Hacer el sorteo";
@@ -712,7 +712,7 @@ function renderAdmin(a) {
   $("a-undo").hidden = $("a-redo-note").hidden = !g.drawn;
   $("a-tell").hidden = !g.drawn;
   $("a-tell-wa").href = wa((redrawn ? "¡Ojo! He repetido el sorteo del " + t + ": lo que visteis antes ya no vale. Volved a abrir vuestro sobre." : "¡Ya está hecho el sorteo del " + t + "! Abrid vuestro sobre para ver a quién le regaláis y sus ideas.")
-    + " Entrad con vuestro enlace personal o con este, desde el móvil con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join);
+    + " Abridlo con vuestro enlace personal o con este, desde el móvil con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join);
 }
 let redrawn = false;
 $("a-self-copy").addEventListener("click", (e) => copy(e.target, $("a-self").textContent));

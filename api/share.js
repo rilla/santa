@@ -4,7 +4,7 @@
 import { rpc, validCode } from "./_supabase.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-export const DEFAULT_INTRO = "Elige tu nombre y deja tus ideas de regalo.";
+export const DEFAULT_INTRO = "Apúntate y deja tus ideas de regalo.";
 
 export async function GET(request) {
   const url = new URL(request.url);
