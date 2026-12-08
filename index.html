@@ -488,7 +488,7 @@ async function viewJoin(code) {
     : "Quien organiza todavía no ha escrito la lista de participantes. Vuelve a abrir el enlace en un rato.";
   picked = null; pickList(free);
   const inside = g.people.filter((n) => !g.free.includes(n));
-  $("j-others").hidden = g.drawn;
+  $("j-others").hidden = g.drawn || !g.people.length;
   names($("j-people"), inside); $("j-empty").hidden = inside.length > 0;
   show("v-join");
 }
