@@ -82,9 +82,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .people{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .people li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 8px 8px 14px;background:#f6efe6;border-radius:12px}
 .people .pn{font-weight:700;overflow-wrap:anywhere}
-.people .pn small{font-weight:600;color:var(--muted);margin-left:6px}
+.people .pn small{display:block;font-weight:600;color:var(--muted)}
 .people .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.people li{grid-template-columns:minmax(0,1fr)}.people .acts{justify-content:flex-start}}
 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:600 15px Fredoka,system-ui;margin-right:8px;vertical-align:2px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.picks button{background:#f6e9df;color:var(--ink);font-size:17px;padding:10px 18px}
+.picks button[aria-checked="true"]{background:var(--pine);color:#fff}
+.people .pn .pending{color:#a3172e}
 .hintbox{background:#eef6f1;border-radius:14px;padding:14px;display:grid;gap:8px}
 .theirs{justify-self:stretch;background:#f6efe6;border-radius:14px;padding:14px;display:grid;gap:4px;text-align:left}
 .theirs p{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -173,14 +178,15 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <ul class="people" id="j-here-list"></ul>
       </div>
       <form class="sec" id="j-form">
-        <h2 id="j-form-h">¡Apúntate!</h2>
-        <p class="muted">Pon tu nombre y, si quieres, unas pistas de lo que te gustaría. Quien te regale las verá al abrir su sobre.</p>
-        <div><label for="j-name">Tu nombre</label><input id="j-name" maxlength="40" autocomplete="given-name" placeholder="Como te llama la familia" required></div>
+        <h2 id="j-form-h">¿Quién eres?</h2>
+        <p class="muted">Toca tu nombre y, si quieres, deja unas pistas de lo que te gustaría. Quien te regale las verá al abrir su sobre.</p>
+        <div class="picks" id="j-names" role="radiogroup" aria-label="Tu nombre"></div>
         <div><label for="j-hints">Tus pistas (opcional)</label><textarea id="j-hints" maxlength="500" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea></div>
-        <div class="row"><button class="gold" type="submit">Apuntarme</button><span class="status" id="j-status"></span></div>
+        <div class="row"><button class="gold" type="submit" id="j-go" disabled>Elige tu nombre</button><span class="status" id="j-status"></span></div>
       </form>
+      <p class="muted" id="j-none" hidden></p>
       <div class="sec" id="j-others">
-        <h3>Ya se han apuntado</h3>
+        <h3>Ya han entrado</h3>
         <ul class="names" id="j-people"></ul>
         <p class="muted" id="j-empty">Todavía nadie. ¡Sé el primero!</p>
       </div>
@@ -259,16 +265,19 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <div class="linkbox"><code id="a-self"></code><button class="pine small" type="button" id="a-self-copy">Copiar</button><a class="btn ghost small" id="a-self-wa" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
       <div class="sec">
-        <h3><span class="num">1</span>Invita a la familia</h3>
-        <p class="muted">Manda este enlace al grupo de la familia. Cada uno se apunta con su nombre y sus pistas.</p>
-        <div class="linkbox"><code id="a-join"></code><button class="pine small" type="button" id="a-join-copy">Copiar</button><a class="btn ghost small" id="a-join-wa" target="_blank" rel="noopener">WhatsApp</a></div>
-        <div class="row"><a class="btn ghost small" id="a-join-me" href="#">Apuntarme yo también</a></div>
+        <h3><span class="num">1</span>Quién participa <span class="muted" id="a-count"></span></h3>
+        <p class="muted">Escribe los nombres tal como os llamáis en familia. Cada uno elegirá el suyo de esta lista. Incluye el tuyo si participas.</p>
+        <form class="row" id="a-add" style="flex-wrap:nowrap"><input id="a-add-in" maxlength="400" placeholder="Marta, Pepe, la abuela…" aria-label="Nombres que añadir, separados por comas"><button class="pine small" type="submit">Añadir</button></form>
+        <span class="status" id="a-add-status"></span>
+        <ul class="people" id="a-people"></ul>
+        <p class="muted" id="a-empty">La lista está vacía.</p>
+        <p class="muted" style="font-size:14px" id="a-people-help">Si alguien no puede entrar o pierde su enlace, mándaselo con «Su enlace». No lo abras tú, o verás a quién le regala.</p>
       </div>
       <div class="sec">
-        <h3><span class="num">2</span>Quién se ha apuntado <span class="muted" id="a-count"></span></h3>
-        <ul class="people" id="a-people"></ul>
-        <p class="muted" id="a-empty">Todavía nadie.</p>
-        <p class="muted" style="font-size:14px">Si alguien pierde su enlace personal, mándaselo con «Su enlace». No lo abras tú, o verás a quién le regala.</p>
+        <h3><span class="num">2</span>Invita a la familia</h3>
+        <p class="muted">Manda este enlace al grupo de la familia. Cada uno toca su nombre y deja sus pistas.</p>
+        <div class="linkbox"><code id="a-join"></code><button class="pine small" type="button" id="a-join-copy">Copiar</button><a class="btn ghost small" id="a-join-wa" target="_blank" rel="noopener">WhatsApp</a></div>
+        <div class="row"><a class="btn ghost small" id="a-join-me" href="#">Elegir mi nombre</a></div>
       </div>
       <div class="sec">
         <h3><span class="num">3</span>El sorteo</h3>
@@ -344,9 +353,11 @@ const link = (kind, v) => SITE + "#" + kind + "=" + v;
 const wa = (text) => "https://wa.me/?text=" + encodeURIComponent(text);
 const ERR = {
   NO_GROUP: "No encuentro este sorteo. Revisa que el enlace esté completo.",
-  ALREADY_DRAWN: "El sorteo ya se ha hecho. Pide a quien organiza que lo deshaga para poder apuntarte.",
-  BAD_NAME: "Escribe un nombre (hasta 40 letras).",
-  NAME_TAKEN: "Ya hay alguien apuntado con ese nombre. Añade un apellido o una inicial.",
+  ALREADY_DRAWN: "El sorteo ya se ha hecho. Pide a quien organiza tu enlace personal.",
+  BAD_NAME: "Los nombres pueden tener hasta 40 letras.",
+  NAME_TAKEN: "Ese nombre ya está en la lista. Añade un apellido o una inicial.",
+  ALREADY_CLAIMED: "Alguien acaba de elegir ese nombre. Si eras tú, pide a quien organiza tu enlace personal.",
+  NOT_ON_LIST: "Ese nombre ya no está en la lista. Recarga la página.",
   FULL: "Este sorteo ya tiene el máximo de 60 personas.",
   TOO_FEW: "Hacen falta al menos 3 personas para sortear.",
   NO_PERSON: "No encuentro tu inscripción. Puede que te hayan quitado del sorteo.",
@@ -458,7 +469,8 @@ async function viewJoin(code) {
   joinCode = code; head(g);
   // People who joined from this phone: never open one of them on their own, it may be someone else holding the phone
   const here = hereIn(code).filter((p) => g.people.includes(p.name));
-  if (g.drawn && !here.length) return fail("El sorteo ya está hecho", "Si ya estabas apuntado, pide a quien organiza tu enlace personal: lo tiene en su panel y te lo puede mandar por WhatsApp. Si querías participar, tendría que deshacer el sorteo para que te apuntes.");
+  // After the draw a free name would be an open envelope, so picking is closed: latecomers get their link from the organizer
+  if (g.drawn && !here.length) return fail("El sorteo ya está hecho", "Pide a quien organiza tu enlace personal: lo tiene en su panel y te lo puede mandar por WhatsApp.");
   const ul = $("j-here-list"); ul.textContent = "";
   here.forEach((p) => {
     const li = document.createElement("li");
@@ -467,20 +479,42 @@ async function viewJoin(code) {
     li.append(n, a); ul.append(li);
   });
   $("j-here").hidden = !here.length;
-  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : "Desde este móvil ya se ha apuntado";
-  $("j-form").hidden = $("j-others").hidden = g.drawn;
-  $("j-form-h").textContent = here.length ? "¿Eres otra persona? Apúntate" : "¡Apúntate!";
-  names($("j-people"), g.people); $("j-empty").hidden = g.people.length > 0;
+  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : "Desde este móvil ya ha entrado";
+  const free = g.drawn ? [] : g.free;
+  $("j-form").hidden = !free.length;
+  $("j-form-h").textContent = here.length ? "¿Eres otra persona? Toca tu nombre" : "¿Quién eres?";
+  $("j-none").hidden = g.drawn || free.length > 0;
+  $("j-none").textContent = g.people.length ? "Ya han entrado todos los de la lista. Si falta tu nombre, pídele a quien organiza que te añada."
+    : "Quien organiza todavía no ha escrito la lista de participantes. Vuelve a abrir el enlace en un rato.";
+  picked = null; pickList(free);
+  const inside = g.people.filter((n) => !g.free.includes(n));
+  $("j-others").hidden = g.drawn;
+  names($("j-people"), inside); $("j-empty").hidden = inside.length > 0;
   show("v-join");
+}
+let picked = null;
+function pickList(free) {
+  const box = $("j-names"); box.textContent = "";
+  free.forEach((n) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = n;
+    b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+    b.addEventListener("click", () => {
+      picked = n;
+      box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+      $("j-go").disabled = false; $("j-go").textContent = "Soy " + n + ", entrar"; $("j-status").textContent = "";
+    });
+    box.append(b);
+  });
+  $("j-go").disabled = true; $("j-go").textContent = "Elige tu nombre";
 }
 $("j-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const st = $("j-status"); st.textContent = "Apuntándote…"; st.className = "status";
+  if (!picked) return;
+  const st = $("j-status"); st.textContent = "Entrando…"; st.className = "status";
   try {
-    const name = $("j-name").value.trim();
-    const r = await rpc("join_group", { p_code: joinCode, p_name: name, p_hints: $("j-hints").value });
-    L.mine[r.token] = { code: joinCode, name, title: $("t-title").textContent }; keep();
-    st.textContent = ""; $("j-name").value = ""; $("j-hints").value = "";
+    const r = await rpc("claim", { p_code: joinCode, p_name: picked, p_hints: $("j-hints").value });
+    L.mine[r.token] = { code: joinCode, name: picked, title: $("t-title").textContent }; keep();
+    st.textContent = ""; $("j-hints").value = "";
     location.hash = "p=" + r.token;
   } catch (err) { st.textContent = err.message; st.className = "status err"; }
 });
@@ -544,9 +578,9 @@ function renderAdmin(a) {
   $("a-self").textContent = self;
   $("a-self-wa").href = wa("Mi enlace para organizar el " + t + " (no lo compartas): " + self);
   $("a-join").textContent = join;
-  $("a-join-wa").href = wa("¡Apuntaos al " + t + "! Entrad aquí, poned vuestro nombre y unas pistas de lo que os gustaría:\n" + join);
+  $("a-join-wa").href = wa("¡Apuntaos al " + t + "! Entrad aquí, tocad vuestro nombre y dejad unas pistas de lo que os gustaría:\n" + join);
   $("a-join-me").href = "#g=" + g.code;
-  $("a-join-me").textContent = hereIn(g.code).length ? "Ver mi sobre" : "Apuntarme yo también";
+  $("a-join-me").textContent = hereIn(g.code).length ? "Ver mi sobre" : "Elegir mi nombre";
   ["title", "budget", "place"].forEach((k) => { const el = $("e-" + k); if (document.activeElement !== el) el.value = g[k] || ""; });
   if (document.activeElement !== $("e-day")) $("e-day").value = g.day || "";
   if (!$("m-edit").dataset.dirty) {
@@ -560,7 +594,10 @@ function renderAdmin(a) {
   a.people.forEach((p) => {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.className = "pn"; n.textContent = p.name;
-    const s = document.createElement("small"); s.textContent = p.has_hints ? "con pistas" : "sin pistas"; n.append(s);
+    const s = document.createElement("small");
+    if (p.claimed) s.textContent = p.has_hints ? "con pistas" : "sin pistas";
+    else { s.textContent = g.drawn ? "no ha entrado: mándale su enlace" : "todavía no ha entrado"; s.className = "pending"; }
+    n.append(s);
     const acts = document.createElement("div"); acts.className = "acts";
     // Sent straight to WhatsApp, so the organizer never has the link in their own browser
     const cp = document.createElement("a"); cp.className = "btn ghost small"; cp.textContent = "Su enlace"; cp.target = "_blank"; cp.rel = "noopener";
@@ -572,14 +609,28 @@ function renderAdmin(a) {
       try { if (g.drawn) redrawn = true; renderAdmin(await rpc("admin_remove", { p_admin: adminToken, p_id: p.id })); $("a-status").textContent = g.drawn ? "Has quitado a " + p.name + " y el sorteo se ha deshecho. Vuelve a sortear y avisa al grupo de que abran su sobre otra vez." : ""; }
       catch (err) { $("a-status").textContent = err.message; }
     });
-    acts.append(cp, rm); li.append(n, acts); ul.append(li);
+    acts.append(cp);
+    // Someone picked a name that is not theirs: free it, and the link they got stops working
+    if (p.claimed) {
+      const rl = document.createElement("button"); rl.type = "button"; rl.className = "ghost small"; rl.textContent = "Liberar";
+      rl.setAttribute("aria-label", "Liberar el nombre de " + p.name);
+      confirmTap(rl, "¿Liberar?", async () => {
+        try { renderAdmin(await rpc("admin_release", { p_admin: adminToken, p_id: p.id })); $("a-add-status").textContent = g.drawn ? "Has liberado a " + p.name + ". Mándale su enlace nuevo con «Su enlace»." : p.name + " vuelve a estar libre en la lista."; }
+        catch (err) { $("a-add-status").textContent = err.message; }
+      });
+      acts.append(rl);
+    }
+    acts.append(rm); li.append(n, acts); ul.append(li);
   });
   $("a-empty").hidden = a.people.length > 0;
 
-  const n = a.people.length;
+  const n = a.people.length, out = a.people.filter((p) => !p.claimed).length;
   $("a-note").textContent = g.drawn
-    ? "¡Sorteo hecho! Avisa al grupo: cada uno abre su enlace (o el del grupo, desde el móvil con el que se apuntó) y verá su sobre. Ya no se puede apuntar nadie más."
-    : n < 3 ? "Cuando haya al menos 3 personas apuntadas podrás sortear." : "Cuando estén todos, sortea. A cada uno le tocará otra persona, nunca él mismo, y nadie más lo sabrá.";
+    ? "¡Sorteo hecho! Avisa al grupo: cada uno abre su enlace (o el del grupo, desde el móvil con el que entró) y verá su sobre."
+      + (out ? " A quien no había entrado, mándale su enlace con «Su enlace»: elegir nombre ya está cerrado." : "")
+    : n < 3 ? "Cuando haya al menos 3 personas en la lista podrás sortear."
+    : out ? "Puedes sortear ya: entra toda la lista. Pero " + (out === 1 ? "1 persona no ha" : out + " personas no han") + " elegido su nombre; después del sorteo ya no podrán, y tendrás que mandarles su enlace."
+    : "Ya han entrado todos. Sortea: a cada uno le tocará otra persona, nunca él mismo, y nadie más lo sabrá.";
   $("a-draw").disabled = n < 3;
   // After the draw the job is telling the group; repeating it is the exception, so it steps back
   $("a-draw").textContent = $("a-draw").dataset.label = g.drawn ? "Repetir el sorteo" : "Hacer el sorteo";
@@ -591,6 +642,18 @@ function renderAdmin(a) {
 }
 let redrawn = false;
 $("a-self-copy").addEventListener("click", (e) => copy(e.target, $("a-self").textContent));
+$("a-add").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const st = $("a-add-status"), names = $("a-add-in").value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+  if (!names.length) return;
+  const wasDrawn = A.group.drawn; st.textContent = "Añadiendo…";
+  try {
+    if (wasDrawn) redrawn = true;
+    renderAdmin(await rpc("admin_add", { p_admin: adminToken, p_names: names }));
+    $("a-add-in").value = "";
+    st.textContent = wasDrawn ? "Añadido. El sorteo se ha deshecho: vuelve a sortear y avisa al grupo." : "";
+  } catch (err) { st.textContent = err.message; }
+});
 $("a-join-copy").addEventListener("click", (e) => copy(e.target, $("a-join").textContent));
 confirmTap($("a-draw"), "Pulsa otra vez para sortear", async () => {
   const st = $("a-status"); st.textContent = "Sorteando…";
