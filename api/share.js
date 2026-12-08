@@ -25,10 +25,10 @@ export async function GET(request) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(intro)}">
 <meta property="og:image" content="${esc(card)}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="420">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${esc(app)}">
 </head><body><script>location.replace(${JSON.stringify(app)})</script><a href="${esc(app)}">${esc(title)}</a></body></html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" } });
 }

@@ -43,13 +43,13 @@ test("an unknown draw goes straight to the app, a malformed code to the home pag
   assert.equal(bad.headers.get("location"), `${site}/`);
 });
 
-test("the card is a 1200x630 PNG", async () => {
+test("the card is an 800x420 PNG", async () => {
   const r = await card.GET(new Request(`${site}/api/card?code=${code}`));
   const png = Buffer.from(await r.arrayBuffer());
   assert.equal(r.headers.get("content-type"), "image/png");
   assert.equal(png.subarray(1, 4).toString(), "PNG");
-  assert.equal(png.readUInt32BE(16), 1200);
-  assert.equal(png.readUInt32BE(20), 630);
+  assert.equal(png.readUInt32BE(16), 800);
+  assert.equal(png.readUInt32BE(20), 420);
   if (process.env.SAVE_CARD) writeFileSync(process.env.SAVE_CARD, png);
 });
 

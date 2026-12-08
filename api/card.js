@@ -53,6 +53,7 @@ export async function GET(request) {
       polaroid, words),
     { width: 1200, height: 630, fonts },
   );
-  const png = new Resvg(svg).render().asPng();
-  return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=300" } });
+  // Laid out at 1200x630 but delivered at 800 wide: WhatsApp drops the large preview for images over ~300 KB
+  const png = new Resvg(svg, { fitTo: { mode: "width", value: 800 } }).render().asPng();
+  return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=300, s-maxage=300" } });
 }
