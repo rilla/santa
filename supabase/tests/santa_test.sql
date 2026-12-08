@@ -2,7 +2,7 @@
 -- Everything runs as the anon role, the same one the page uses.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(41);
 
 -- Helpers kept in a temp table: the tokens each step hands back
 create temp table t (k text primary key, v text);
@@ -27,7 +27,9 @@ select throws_ok($$ select public.admin_add((select v from t where k = 'a'), arr
 select throws_ok($$ select public.admin_add((select v from t where k = 'a'), array[repeat('x', 41)]) $$, 'P0001', 'BAD_NAME', 'names are short');
 select throws_ok($$ select public.admin_add('nope', array['Luis']) $$, 'P0001', 'NO_GROUP', 'only the organizer adds names');
 
+insert into t select 'sentMarta', x ->> 'token' from json_array_elements((public.admin_get((select v from t where k = 'a')))->'people') x where x ->> 'name' = 'Marta';
 insert into t select 'pMarta', (public.claim((select v from t where k = 'g'), 'Marta', 'libros'))::jsonb ->> 'token';
+select is(public.me((select v from t where k = 'sentMarta'))::jsonb, null, 'picking a name gives a new link: one the organizer sent earlier stops working');
 select is((public.group_public((select v from t where k = 'g')))::jsonb -> 'free', '["Pepe", "Abuela"]'::jsonb, 'a picked name leaves the free list');
 select throws_ok($$ select public.claim((select v from t where k = 'g'), 'Marta', '') $$, 'P0001', 'ALREADY_CLAIMED', 'a name can only be picked once');
 select throws_ok($$ select public.claim((select v from t where k = 'g'), 'Luis', '') $$, 'P0001', 'NOT_ON_LIST', 'only names on the list');
