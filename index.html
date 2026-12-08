@@ -49,9 +49,6 @@ a{color:inherit}
 .ph .vhs{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
 .ph .titler{position:absolute;left:5%;bottom:5%;max-width:70%;margin:0;font:400 12cqw/.95 UnifrakturMaguntia,"Old English Text MT",serif;color:#f4f1ec;text-align:left;text-shadow:.35cqw .45cqw 0 #0b0b0b,.6cqw .8cqw .3cqw rgba(0,0,0,.6),-.35cqw 0 .25cqw rgba(255,255,255,.55),.35cqw 0 .25cqw rgba(255,255,255,.35);filter:blur(.25px)}
 .ph .flake{position:absolute;right:5%;top:6%;width:19cqw;height:19cqw;filter:drop-shadow(.6cqw .8cqw 0 #0b0b0b) blur(.3px)}
-/* The video is the family's present: a sticker on the photo, like a magazine's cover gift */
-.gift{position:absolute;top:-24px;left:-20px;width:96px;height:96px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-content:center;text-align:center;font:600 13px/1.1 Fredoka,system-ui,sans-serif;transform:rotate(-12deg);box-shadow:0 8px 18px rgba(0,0,0,.3);outline:2px dashed rgba(42,26,29,.35);outline-offset:-8px}
-.gift b{display:block;font-size:17px;font-weight:700}
 .polaroid figcaption{font:600 18px Fredoka,system-ui,sans-serif;color:var(--ink);padding-top:10px;text-align:center}
 .vsmall{font-size:14px;color:rgba(255,250,243,.78)}
 
@@ -116,7 +113,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .steps li:not(.done):not(.now){color:var(--muted)}
 .bar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:var(--pine);border-radius:4px;transition:width .4s}
-.keep{display:grid;gap:10px;background:#f6efe6;border-radius:14px;padding:14px}
+.keep{font-size:14px;text-align:center;color:rgba(255,250,243,.75);padding:0 8px}
+.keep a,.keep button{all:unset;cursor:pointer;color:var(--paper);text-decoration:underline;text-underline-offset:2px}
+.keep a:focus-visible,.keep button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* Envelope: the flap opens, the letter rises, the envelope falls away and the letter is read in place */
 .envelope{display:grid;gap:16px;justify-items:center;text-align:center}
@@ -174,7 +173,6 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <p class="titler" id="m-label" aria-hidden="true"></p>
       </div>
       <figcaption id="m-cap"></figcaption>
-      <span class="gift" id="m-gift" hidden><b>De regalo</b>el vídeo</span>
     </figure>
     <div class="row" style="justify-content:center" id="m-video">
       <a class="btn gold" id="m-video-a" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Ver el vídeo</a>
@@ -243,10 +241,6 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
             <span class="muted" id="me-missing"></span></span></li>
           <li><span class="dot">3</span><span><b>Abrirás tu sobre</b> aquí mismo.</span></li>
         </ol>
-        <div class="keep">
-          <p>Para abrir el sobre desde otro móvil, guárdate tu enlace.</p>
-          <div class="row"><a class="btn pine" id="me-wa" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Mandármelo por WhatsApp</a><button class="ghost small" type="button" id="me-copy">Copiar</button></div>
-        </div>
       </div>
 
       <div class="envelope" id="me-env" hidden>
@@ -302,6 +296,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
           <ul class="names" id="me-people"></ul>
         </div>
       </div>
+      <p class="keep">¿Vas a abrir el sobre en otro móvil? Guárdate tu enlace: <a id="me-wa" target="_blank" rel="noopener">mándatelo por WhatsApp</a> o <button type="button" id="me-copy">cópialo</button>.</p>
     </div>
 
     <!-- Organizer -->
@@ -464,7 +459,6 @@ async function memory(g) {
   $("m-cap").textContent = g.caption || ""; $("m-cap").hidden = !g.caption;
   $("m-img").alt = g.caption || "Foto de recuerdo";
   $("m-video").hidden = !hasVideo;
-  $("m-gift").hidden = !hasVideo;
   $("m-video-a").hidden = !g.video_url; $("m-video-a").href = g.video_url || "";
   $("m-down-a").hidden = !g.download_url; $("m-down-a").href = g.download_url || "";
   if (hasPhoto) { const src = await photoOf(g.code); if (src) $("m-img").src = src; }
@@ -472,7 +466,15 @@ async function memory(g) {
 function names(ul, list) { ul.textContent = ""; list.forEach((n) => { const li = document.createElement("li"); li.textContent = n; ul.append(li); }); }
 async function copy(btn, text) {
   const was = btn.textContent;
-  try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado"; } catch (e) { btn.textContent = "No se pudo"; }
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    // Some in-app browsers (WhatsApp's, for one) refuse the clipboard API: fall back to the old way
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.append(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+  }
+  btn.textContent = ok ? "Copiado" : "No se pudo";
   setTimeout(() => { btn.textContent = was; }, 1500);
 }
 function fail(h, p) { head(null); $("err-h").textContent = h; $("err-p").textContent = p; show("v-error"); }
