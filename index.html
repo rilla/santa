@@ -165,28 +165,33 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
     </div>
 
     <!-- Join -->
-    <form class="card" id="v-join" hidden>
-      <div class="sec">
-        <h2>¡Apúntate!</h2>
+    <div class="card" id="v-join" hidden>
+      <div class="sec" id="j-here" hidden>
+        <h2 id="j-here-h">Desde este móvil ya se ha apuntado</h2>
+        <ul class="people" id="j-here-list"></ul>
+      </div>
+      <form class="sec" id="j-form">
+        <h2 id="j-form-h">¡Apúntate!</h2>
         <p class="muted">Pon tu nombre y, si quieres, unas pistas de lo que te gustaría. Quien te regale las verá al abrir su sobre.</p>
         <div><label for="j-name">Tu nombre</label><input id="j-name" maxlength="40" autocomplete="given-name" placeholder="Como te llama la familia" required></div>
         <div><label for="j-hints">Tus pistas (opcional)</label><textarea id="j-hints" maxlength="500" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea></div>
         <div class="row"><button class="gold" type="submit">Apuntarme</button><span class="status" id="j-status"></span></div>
-      </div>
-      <div class="sec">
+      </form>
+      <div class="sec" id="j-others">
         <h3>Ya se han apuntado</h3>
         <ul class="names" id="j-people"></ul>
         <p class="muted" id="j-empty">Todavía nadie. ¡Sé el primero!</p>
       </div>
-    </form>
+    </div>
 
     <!-- Personal view -->
     <div id="v-me" hidden style="display:grid;gap:18px">
       <div class="card" id="me-wait">
         <h2 id="me-hi"></h2>
+        <p class="note" id="me-undone" hidden>Quien organiza ha deshecho el sorteo, así que lo que viste en tu sobre ya no vale. Cuando se vuelva a sortear, abre tu sobre otra vez.</p>
         <p class="muted">Ya estás en el sorteo. Cuando se haga, vuelve a esta página para abrir tu sobre y ver a quién le regalas.</p>
-        <div class="note">Esta página se queda guardada en este móvil: si abres otra vez el enlace del grupo, te traerá aquí. Si cambias de móvil, guárdate tu enlace personal:</div>
-        <div class="linkbox"><code id="me-link"></code><button class="pine small" type="button" id="me-copy">Copiar</button></div>
+        <div class="note">Guárdate tu enlace personal: mándatelo a ti mismo por WhatsApp. Con él abres tu sobre desde cualquier móvil, aunque el enlace del grupo se pierda.</div>
+        <div class="linkbox"><code id="me-link"></code><button class="pine small" type="button" id="me-copy">Copiar</button><a class="btn ghost small" id="me-wa" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
 
       <div class="envelope" id="me-env" hidden>
@@ -215,6 +220,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
           </svg>
         </div>
         <div id="env-closed" style="display:grid;gap:8px;justify-items:center">
+          <p class="note" id="env-changed" hidden style="color:var(--ink)">Ojo: el sorteo se ha repetido y te ha tocado otra persona. Lo que viste antes ya no vale: abre tu sobre otra vez.</p>
           <p style="font-weight:700;font-size:18px" id="env-hi"></p>
           <button class="gold big" type="button" id="env-open">Abrir mi sobre</button>
           <p class="vsmall">Asegúrate de que nadie está mirando.</p>
@@ -260,17 +266,18 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <h3><span class="num">2</span>Quién se ha apuntado <span class="muted" id="a-count"></span></h3>
         <ul class="people" id="a-people"></ul>
         <p class="muted" id="a-empty">Todavía nadie.</p>
-        <p class="muted" style="font-size:14px">Si alguien pierde su enlace personal, cópialo con «Su enlace» y se lo mandas. No lo abras tú, o verás a quién le regala.</p>
+        <p class="muted" style="font-size:14px">Si alguien pierde su enlace personal, mándaselo con «Su enlace». No lo abras tú, o verás a quién le regala.</p>
       </div>
       <div class="sec">
         <h3><span class="num">3</span>El sorteo</h3>
         <p class="note" id="a-note"></p>
+        <div class="row" id="a-tell" hidden><a class="btn gold" id="a-tell-wa" target="_blank" rel="noopener">Avisar al grupo por WhatsApp</a></div>
+        <span class="status" id="a-status"></span>
         <div class="row">
           <button class="gold" type="button" id="a-draw">Hacer el sorteo</button>
           <button class="ghost small" type="button" id="a-undo" hidden>Deshacer el sorteo</button>
         </div>
-        <div class="row" id="a-tell" hidden><a class="btn pine" id="a-tell-wa" target="_blank" rel="noopener">Avisar al grupo por WhatsApp</a></div>
-        <span class="status" id="a-status"></span>
+        <p class="muted" id="a-redo-note" style="font-size:14px" hidden>Repetir o deshacer cambia lo que cada uno vio en su sobre. Hazlo solo si hace falta (alguien se ha quedado fuera, o le ha tocado su pareja) y avisa al grupo después.</p>
       </div>
       <details class="sec">
         <summary style="cursor:pointer;font-weight:700">Cambiar los detalles</summary>
@@ -299,10 +306,21 @@ const $ = (id) => document.getElementById(id);
 const VIEWS = ["v-loading", "v-error", "v-home", "v-join", "v-me", "v-admin"];
 const show = (v) => VIEWS.forEach((x) => { $(x).hidden = x !== v; });
 
-// This device remembers the draws it organizes and joins: { admin: {code: {token, title}}, mine: {code: {token, name, title}} }
+// This device remembers the draws it organizes and the people who joined from it.
+// Several people can share one phone (a couple, grandparents, the kids), so "mine" is keyed by person:
+// { admin: {code: {token, title}}, mine: {personToken: {code, name, title, seen}} }
+// seen = the name this person last found in their envelope, to notice when the draw is repeated.
 let L = { admin: {}, mine: {} };
-try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s) L = { admin: s.admin || {}, mine: s.mine || {} }; } catch (e) {}
+try {
+  const s = JSON.parse(localStorage.getItem(STORE) || "null");
+  if (s) {
+    L.admin = s.admin || {};
+    // Older versions kept one person per draw, keyed by the draw's code
+    Object.entries(s.mine || {}).forEach(([k, v]) => { if (v.token) L.mine[v.token] = { code: k, name: v.name, title: v.title }; else L.mine[k] = v; });
+  }
+} catch (e) {}
 const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(L)); } catch (e) {} };
+const hereIn = (code) => Object.entries(L.mine).filter(([, v]) => v.code === code).map(([token, v]) => ({ token, ...v }));
 
 const link = (kind, v) => SITE + "#" + kind + "=" + v;
 const wa = (text) => "https://wa.me/?text=" + encodeURIComponent(text);
@@ -375,7 +393,7 @@ function viewHome() {
     li.append(n, a); ul.append(li);
   };
   Object.entries(L.admin).forEach(([c, v]) => add(v.title, "organizas tú", "#a=" + v.token));
-  Object.entries(L.mine).forEach(([c, v]) => add(v.title, "participas como " + v.name, "#p=" + v.token));
+  Object.entries(L.mine).forEach(([t, v]) => add(v.title, "participa " + v.name, "#p=" + t));
   $("home-mine").hidden = !ul.children.length;
   $("create-h").textContent = ul.children.length ? "Organiza otro Amigo Invisible" : "Organiza vuestro Amigo Invisible";
   show("v-home");
@@ -394,22 +412,33 @@ $("create").addEventListener("submit", async (e) => {
 // ---------- Join ----------
 let joinCode = null;
 async function viewJoin(code) {
-  // Already joined from this device: go straight to the personal page
-  if (L.mine[code]) { location.replace("#p=" + L.mine[code].token); return; }
   const g = await rpc("group_public", { p_code: code });
   if (!g) return fail("No encuentro este sorteo", "Revisa que el enlace esté completo, o pide a quien organiza que te lo mande otra vez.");
   joinCode = code; head(g);
-  if (g.drawn) return fail("El sorteo ya está hecho", "Si querías participar, pide a quien organiza que deshaga el sorteo, te apuntas y lo vuelve a hacer. Si ya estabas apuntado, abre tu enlace personal o este mismo enlace desde el móvil con el que te apuntaste.");
+  // People who joined from this phone: never open one of them on their own, it may be someone else holding the phone
+  const here = hereIn(code).filter((p) => g.people.includes(p.name));
+  if (g.drawn && !here.length) return fail("El sorteo ya está hecho", "Si ya estabas apuntado, pide a quien organiza tu enlace personal: lo tiene en su panel y te lo puede mandar por WhatsApp. Si querías participar, tendría que deshacer el sorteo para que te apuntes.");
+  const ul = $("j-here-list"); ul.textContent = "";
+  here.forEach((p) => {
+    const li = document.createElement("li");
+    const n = document.createElement("span"); n.className = "pn"; n.textContent = p.name;
+    const a = document.createElement("a"); a.className = "btn pine small"; a.href = "#p=" + p.token; a.textContent = g.drawn ? "Soy " + p.name : "Ver su página";
+    li.append(n, a); ul.append(li);
+  });
+  $("j-here").hidden = !here.length;
+  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : "Desde este móvil ya se ha apuntado";
+  $("j-form").hidden = $("j-others").hidden = g.drawn;
+  $("j-form-h").textContent = here.length ? "¿Eres otra persona? Apúntate" : "¡Apúntate!";
   names($("j-people"), g.people); $("j-empty").hidden = g.people.length > 0;
   show("v-join");
 }
-$("v-join").addEventListener("submit", async (e) => {
+$("j-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const st = $("j-status"); st.textContent = "Apuntándote…"; st.className = "status";
   try {
     const name = $("j-name").value.trim();
     const r = await rpc("join_group", { p_code: joinCode, p_name: name, p_hints: $("j-hints").value });
-    L.mine[joinCode] = { token: r.token, name, title: $("t-title").textContent }; keep();
+    L.mine[r.token] = { code: joinCode, name, title: $("t-title").textContent }; keep();
     st.textContent = ""; $("j-name").value = ""; $("j-hints").value = "";
     location.hash = "p=" + r.token;
   } catch (err) { st.textContent = err.message; st.className = "status err"; }
@@ -421,9 +450,14 @@ async function viewMe(token, quiet) {
   const m = await rpc("me", { p_token: token });
   if (!m) return fail("Este enlace ya no vale", "Puede que te hayan quitado del sorteo. Pide a quien organiza que te mande el enlace del grupo para apuntarte otra vez.");
   meToken = token; head(m.group);
-  L.mine[m.group.code] = { token, name: m.name, title: m.group.title }; keep();
+  const known = L.mine[token] || {};
+  L.mine[token] = { ...known, code: m.group.code, name: m.name, title: m.group.title }; keep();
   $("me-hi").textContent = "¡Estás dentro, " + m.name + "!";
   $("me-link").textContent = link("p", token);
+  $("me-wa").href = wa("Mi enlace del " + (m.group.title || "Amigo Invisible") + ", para abrir mi sobre (no lo compartas): " + link("p", token));
+  // The organizer can repeat or undo the draw after people have looked: say so, or they will shop for the wrong person
+  $("me-undone").hidden = !(known.seen && !m.receiver);
+  $("env-changed").hidden = !(known.seen && m.receiver && known.seen !== m.receiver.name);
   if (document.activeElement !== $("me-hints") && !$("me-hints").dataset.dirty) $("me-hints").value = m.hints || "";
   names($("me-people"), m.group.people);
   const r = m.receiver;
@@ -439,6 +473,7 @@ async function viewMe(token, quiet) {
 }
 function setOpen(o) {
   opened = o;
+  if (o && L.mine[meToken]) { L.mine[meToken].seen = $("r-who").textContent; keep(); $("env-changed").hidden = true; }
   $("stage").classList.toggle("open", o);
   $("env-closed").hidden = o;
   if (!o) $("env-result").hidden = true;
@@ -470,8 +505,7 @@ function renderAdmin(a) {
   $("a-join").textContent = join;
   $("a-join-wa").href = wa("¡Apuntaos al " + t + "! Entrad aquí, poned vuestro nombre y unas pistas de lo que os gustaría:\n" + join);
   $("a-join-me").href = "#g=" + g.code;
-  $("a-join-me").textContent = L.mine[g.code] ? "Ver mi sobre" : "Apuntarme yo también";
-  if (L.mine[g.code]) $("a-join-me").href = "#p=" + L.mine[g.code].token;
+  $("a-join-me").textContent = hereIn(g.code).length ? "Ver mi sobre" : "Apuntarme yo también";
   ["title", "budget", "place"].forEach((k) => { const el = $("e-" + k); if (document.activeElement !== el) el.value = g[k] || ""; });
   if (document.activeElement !== $("e-day")) $("e-day").value = g.day || "";
 
@@ -482,12 +516,14 @@ function renderAdmin(a) {
     const n = document.createElement("span"); n.className = "pn"; n.textContent = p.name;
     const s = document.createElement("small"); s.textContent = p.has_hints ? "con pistas" : "sin pistas"; n.append(s);
     const acts = document.createElement("div"); acts.className = "acts";
-    const cp = document.createElement("button"); cp.type = "button"; cp.className = "ghost small"; cp.textContent = "Su enlace";
-    cp.addEventListener("click", () => copy(cp, link("p", p.token)));
+    // Sent straight to WhatsApp, so the organizer never has the link in their own browser
+    const cp = document.createElement("a"); cp.className = "btn ghost small"; cp.textContent = "Su enlace"; cp.target = "_blank"; cp.rel = "noopener";
+    cp.href = wa("Hola, " + p.name + ". Este es tu enlace personal del " + t + ", para abrir tu sobre (no lo compartas): " + link("p", p.token));
+    cp.setAttribute("aria-label", "Mandar a " + p.name + " su enlace por WhatsApp");
     const rm = document.createElement("button"); rm.type = "button"; rm.className = "ghost small"; rm.textContent = "Quitar";
     rm.setAttribute("aria-label", "Quitar a " + p.name);
     confirmTap(rm, g.drawn ? "¿Seguro? Deshace el sorteo" : "¿Seguro?", async () => {
-      try { renderAdmin(await rpc("admin_remove", { p_admin: adminToken, p_id: p.id })); $("a-status").textContent = g.drawn ? "Has quitado a " + p.name + " y el sorteo se ha deshecho. Vuelve a sortear." : ""; }
+      try { if (g.drawn) redrawn = true; renderAdmin(await rpc("admin_remove", { p_admin: adminToken, p_id: p.id })); $("a-status").textContent = g.drawn ? "Has quitado a " + p.name + " y el sorteo se ha deshecho. Vuelve a sortear y avisa al grupo de que abran su sobre otra vez." : ""; }
       catch (err) { $("a-status").textContent = err.message; }
     });
     acts.append(cp, rm); li.append(n, acts); ul.append(li);
@@ -499,21 +535,28 @@ function renderAdmin(a) {
     ? "¡Sorteo hecho! Avisa al grupo: cada uno abre su enlace (o el del grupo, desde el móvil con el que se apuntó) y verá su sobre. Ya no se puede apuntar nadie más."
     : n < 3 ? "Cuando haya al menos 3 personas apuntadas podrás sortear." : "Cuando estén todos, sortea. A cada uno le tocará otra persona, nunca él mismo, y nadie más lo sabrá.";
   $("a-draw").disabled = n < 3;
+  // After the draw the job is telling the group; repeating it is the exception, so it steps back
   $("a-draw").textContent = $("a-draw").dataset.label = g.drawn ? "Repetir el sorteo" : "Hacer el sorteo";
-  $("a-undo").hidden = !g.drawn;
+  $("a-draw").className = g.drawn ? "ghost small" : "gold";
+  $("a-undo").hidden = $("a-redo-note").hidden = !g.drawn;
   $("a-tell").hidden = !g.drawn;
-  $("a-tell-wa").href = wa("¡Ya está hecho el sorteo del " + t + "! Abrid vuestro enlace personal para ver a quién le regaláis y sus pistas. Si no lo encontráis, entrad aquí desde el móvil con el que os apuntasteis:\n" + join);
+  $("a-tell-wa").href = wa((redrawn ? "¡Ojo! He repetido el sorteo del " + t + ": lo que visteis antes ya no vale. Volved a abrir vuestro sobre." : "¡Ya está hecho el sorteo del " + t + "! Abrid vuestro sobre para ver a quién le regaláis y sus pistas.")
+    + " Entrad con vuestro enlace personal o con este, desde el móvil con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join);
 }
+let redrawn = false;
 $("a-self-copy").addEventListener("click", (e) => copy(e.target, $("a-self").textContent));
 $("a-join-copy").addEventListener("click", (e) => copy(e.target, $("a-join").textContent));
 confirmTap($("a-draw"), "Pulsa otra vez para sortear", async () => {
   const st = $("a-status"); st.textContent = "Sorteando…";
-  try { renderAdmin(await rpc("admin_draw", { p_admin: adminToken })); st.textContent = "¡Hecho! Ahora avisa al grupo."; }
-  catch (err) { st.textContent = err.message; }
+  const again = A.group.drawn || redrawn;
+  try {
+    redrawn = again; renderAdmin(await rpc("admin_draw", { p_admin: adminToken }));
+    st.textContent = again ? "Sorteo repetido. Avisa al grupo: tienen que volver a abrir su sobre." : "¡Hecho! Ahora avisa al grupo.";
+  } catch (err) { st.textContent = err.message; }
 });
 confirmTap($("a-undo"), "Pulsa otra vez para deshacer", async () => {
   const st = $("a-status");
-  try { renderAdmin(await rpc("admin_undo", { p_admin: adminToken })); st.textContent = "Sorteo deshecho. Ya se puede apuntar más gente."; }
+  try { redrawn = true; renderAdmin(await rpc("admin_undo", { p_admin: adminToken })); st.textContent = "Sorteo deshecho. Ya se puede apuntar más gente. Cuando vuelvas a sortear, avisa al grupo de que abran su sobre otra vez."; }
   catch (err) { st.textContent = err.message; }
 });
 $("a-edit").addEventListener("submit", async (e) => {
@@ -537,6 +580,9 @@ async function route() {
   } catch (err) { fail("No se ha podido cargar", err.message); }
 }
 addEventListener("hashchange", route);
+// The exchange day cannot be in the past
+const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+$("c-day").min = today;
 // Coming back to the tab refreshes the data (new hints, the draw being done…)
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState !== "visible") return;
