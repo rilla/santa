@@ -31,6 +31,17 @@ function flake(size) {
     children: [{ type: "g", props: { stroke: "#f4f1ec", strokeWidth: 9, strokeLinecap: "square", fill: "none", children: [0, 60, 120, 180, 240, 300].map(arm) } }] } };
 }
 
+// Snow like the page's, caught mid-fall: placed from the draw's code so a draw always gets the same snowfall
+function snow(code, w, h) {
+  let seed = [...(code || "santa")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return Array.from({ length: 64 }, () => {
+    const r = 1.2 + rnd() * 3.2;
+    return box({ position: "absolute", left: Math.round(rnd() * w), top: Math.round(rnd() * h), width: r * 2, height: r * 2,
+      borderRadius: 999, background: `rgba(255,250,243,${(0.35 + rnd() * 0.5).toFixed(2)})` });
+  });
+}
+
 export async function GET(request) {
   const code = new URL(request.url).searchParams.get("code");
   const g = validCode(code) ? await rpc("group_public", { p_code: code }).catch(() => null) : null;
@@ -66,8 +77,8 @@ export async function GET(request) {
   }
 
   const svg = await satori(
-    box({ width: "100%", height: "100%", alignItems: "center", justifyContent: photo ? "flex-start" : "center", gap: 40, padding: "0 44px", background: "radial-gradient(ellipse at 50% 0%, #a0213a 0%, #86172a 50%, #6c1021 100%)" },
-      polaroid, words),
+    box({ position: "relative", width: "100%", height: "100%", alignItems: "center", justifyContent: photo ? "flex-start" : "center", gap: 40, padding: "0 44px", background: "radial-gradient(ellipse at 50% 0%, #a0213a 0%, #86172a 50%, #6c1021 100%)" },
+      ...snow(code, 800, 420), polaroid, words),
     { width: 800, height: 420, fonts },
   );
   // 800 wide keeps it under ~300 KB, past which WhatsApp drops the large preview
