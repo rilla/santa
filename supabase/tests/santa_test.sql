@@ -2,7 +2,7 @@
 -- Everything runs as the anon role, the same one the page uses.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(44);
 
 -- Helpers kept in a temp table: the tokens each step hands back
 create temp table t (k text primary key, v text);
@@ -65,6 +65,11 @@ select is(public.me((select v from t where k = 'pPepe'))::jsonb, null, 'the rele
 
 select is((public.admin_add((select v from t where k = 'a'), array['Luis']))::jsonb #>> '{group,drawn}', 'false', 'adding someone after the draw undoes it');
 select is((public.me((select v from t where k = 'pMarta')))::jsonb -> 'receiver', 'null'::jsonb, 'undoing clears the envelopes');
+
+-- The invitation line for the WhatsApp card
+select is((public.admin_update((select v from t where k = 'a'), 'Navidad', '30 €', '2026-12-24', 'Casa de la abuela', '¡Este año también hay amigo invisible!'))::jsonb #>> '{group,intro}', '¡Este año también hay amigo invisible!', 'the organizer sets the invitation line');
+select is((public.admin_update((select v from t where k = 'a'), 'Navidad', '30 €', '2026-12-24', 'Casa de la abuela'))::jsonb #>> '{group,intro}', '¡Este año también hay amigo invisible!', 'leaving it out keeps it');
+select is((public.group_public((select v from t where k = 'g')))::jsonb ->> 'intro', '¡Este año también hay amigo invisible!', 'the invitation line is public');
 
 -- The memory: photo, label, caption and video
 select is((public.group_public((select v from t where k = 'g')))::jsonb ->> 'has_photo', 'false', 'no photo by default');

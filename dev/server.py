@@ -35,6 +35,12 @@ class H(BaseHTTPRequestHandler):
             body = re.sub(r'const SUPABASE_URL = "[^"]*"', f'const SUPABASE_URL = "{API_URL}"', body)
             body = re.sub(r'const SUPABASE_KEY = "[^"]*"', f'const SUPABASE_KEY = "{ANON_KEY}"', body)
             body, ctype = body.encode(), "text/html; charset=utf-8"
+        elif re.fullmatch(r"/s/[a-f0-9]{8,64}/?", path):
+            # Like 404.html on GitHub Pages; the WhatsApp card itself is tested with npm test
+            self.send_response(302)
+            self.send_header("Location", "/#g=" + path.split("/")[2])
+            self.end_headers()
+            return
         else:
             return self.send_error(404)
         self.send_response(200)

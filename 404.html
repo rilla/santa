@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Amigo Invisible</title>
+<meta name="robots" content="noindex">
+<script>
+// Share links (/s/<code>) are served with their WhatsApp card where the site
+// runs code; anywhere else they still open the draw.
+var m = location.pathname.match(/^\/s\/([a-f0-9]{8,64})\/?$/);
+location.replace("/" + (m ? "#g=" + m[1] : ""));
+</script>

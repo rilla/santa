@@ -314,6 +314,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
             <div><label for="e-budget">Presupuesto</label><input id="e-budget" maxlength="30"></div>
             <div><label for="e-day">Día del intercambio</label><input id="e-day" type="date"></div>
             <div class="full"><label for="e-place">Dónde y cuándo</label><input id="e-place" maxlength="80"></div>
+            <div class="full"><label for="e-intro">Invitación</label><input id="e-intro" maxlength="160" placeholder="¡Este año también hay amigo invisible! Apúntate y deja tus pistas."><p class="muted" style="font-size:14px;margin-top:4px">Sale en la tarjeta que muestra WhatsApp al compartir el enlace del grupo.</p></div>
           </div>
           <div class="row"><button class="pine small" type="submit">Guardar</button><span class="status" id="e-status"></span></div>
         </form>
@@ -350,6 +351,8 @@ const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(L)); } cat
 const hereIn = (code) => Object.entries(L.mine).filter(([, v]) => v.code === code).map(([token, v]) => ({ token, ...v }));
 
 const link = (kind, v) => SITE + "#" + kind + "=" + v;
+// What the family gets: a link of its own, so WhatsApp can show the draw's card
+const shareLink = (code) => location.origin + "/s/" + code;
 const wa = (text) => "https://wa.me/?text=" + encodeURIComponent(text);
 const ERR = {
   NO_GROUP: "No encuentro este sorteo. Revisa que el enlace esté completo.",
@@ -574,14 +577,14 @@ async function viewAdmin(token) {
 }
 function renderAdmin(a) {
   A = a; const g = a.group; head(g);
-  const self = link("a", adminToken), join = link("g", g.code), t = g.title || "Amigo Invisible";
+  const self = link("a", adminToken), join = shareLink(g.code), t = g.title || "Amigo Invisible";
   $("a-self").textContent = self;
   $("a-self-wa").href = wa("Mi enlace para organizar el " + t + " (no lo compartas): " + self);
   $("a-join").textContent = join;
   $("a-join-wa").href = wa("¡Apuntaos al " + t + "! Entrad aquí, tocad vuestro nombre y dejad unas pistas de lo que os gustaría:\n" + join);
   $("a-join-me").href = "#g=" + g.code;
   $("a-join-me").textContent = hereIn(g.code).length ? "Ver mi sobre" : "Elegir mi nombre";
-  ["title", "budget", "place"].forEach((k) => { const el = $("e-" + k); if (document.activeElement !== el) el.value = g[k] || ""; });
+  ["title", "budget", "place", "intro"].forEach((k) => { const el = $("e-" + k); if (document.activeElement !== el) el.value = g[k] || ""; });
   if (document.activeElement !== $("e-day")) $("e-day").value = g.day || "";
   if (!$("m-edit").dataset.dirty) {
     $("m-label-in").value = g.photo_label || ""; $("m-cap-in").value = g.caption || "";
@@ -712,7 +715,7 @@ $("a-edit").addEventListener("submit", async (e) => {
   e.preventDefault();
   const st = $("e-status"); st.textContent = "Guardando…";
   try {
-    renderAdmin(await rpc("admin_update", { p_admin: adminToken, p_title: $("e-title").value, p_budget: $("e-budget").value, p_day: $("e-day").value || null, p_place: $("e-place").value }));
+    renderAdmin(await rpc("admin_update", { p_admin: adminToken, p_title: $("e-title").value, p_budget: $("e-budget").value, p_day: $("e-day").value || null, p_place: $("e-place").value, p_intro: $("e-intro").value }));
     L.admin[A.group.code].title = A.group.title; keep(); st.textContent = "Guardado.";
   } catch (err) { st.textContent = err.message; }
 });

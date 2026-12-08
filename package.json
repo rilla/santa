@@ -1,0 +1,12 @@
+{
+  "name": "santa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test dev/*.test.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.64.3"
+  }
+}
