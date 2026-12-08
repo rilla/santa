@@ -130,6 +130,8 @@ textarea.grow{resize:none;overflow:hidden}
 .vchip:not(.with-photo) img{display:none}.vchip:not(.with-photo){padding-left:12px}
 /* With two columns the video is already in sight under the header */
 @media(min-width:861px){.vchip{display:none}}
+.notme{font-size:14px;color:rgba(255,250,243,.8);text-align:center;margin:-6px 0 -4px}
+.notme .linkish{color:var(--paper)}
 .linkish{all:unset;cursor:pointer;color:var(--pine);text-decoration:underline;text-underline-offset:2px}
 .linkish:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .steps>li:not(.done):not(.now){color:var(--muted)}
@@ -230,7 +232,7 @@ textarea.grow{resize:none;overflow:hidden}
     <!-- Join -->
     <div class="card" id="v-join" hidden>
       <div class="sec" id="j-here" hidden>
-        <h2 id="j-here-h">Desde este dispositivo ya te has apuntado</h2>
+        <h2 id="j-here-h">¿Quién eres?</h2>
         <ul class="people" id="j-here-list"></ul>
       </div>
       <form class="sec" id="j-form">
@@ -250,6 +252,7 @@ textarea.grow{resize:none;overflow:hidden}
 
     <!-- Personal view -->
     <div id="v-me" hidden style="display:grid;gap:18px">
+      <p class="notme">¿No eres <span id="notme-name"></span>? <button class="linkish" type="button" id="notme">Cámbialo aquí</button></p>
       <div class="card" id="me-wait">
         <h2 id="me-hi"></h2>
         <p class="note" id="me-undone" hidden>Quien organiza ha deshecho el sorteo, así que lo que viste en tu sobre ya no vale. Cuando se vuelva a sortear, abre tu sobre otra vez.</p>
@@ -551,7 +554,12 @@ $("create").addEventListener("submit", async (e) => {
 
 // ---------- Join ----------
 let joinCode = null;
+let choosing = null;  // the draw whose "¿No eres…?" was just tapped: show who's who instead of jumping
 async function viewJoin(code) {
+  // Someone already signed up from this device: take them to their page, the most recently used one
+  const mine = hereIn(code).sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (mine.length && choosing !== code) return location.replace("#p=" + mine[0].token);
+  choosing = null;
   const g = await rpc("group_public", { p_code: code });
   if (!g) return fail("No encuentro este sorteo", "Revisa que el enlace esté completo, o pide a quien organiza que te lo mande otra vez.");
   joinCode = code; head(g);
@@ -564,11 +572,11 @@ async function viewJoin(code) {
   here.forEach((p) => {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.className = "pn"; n.textContent = p.name;
-    const a = document.createElement("a"); a.className = "btn pine small"; a.href = "#p=" + p.token; a.textContent = g.drawn ? "Soy " + p.name : "Ver tu página";
+    const a = document.createElement("a"); a.className = "btn pine small"; a.href = "#p=" + p.token; a.textContent = "Soy " + p.name;
     li.append(n, a); ul.append(li);
   });
   $("j-here").hidden = !here.length;
-  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : here.length > 1 ? "Desde este dispositivo ya os habéis apuntado" : "Desde este dispositivo ya te has apuntado";
+  $("j-here-h").textContent = "¿Quién eres?";
   const free = g.drawn ? [] : g.free;
   $("j-form").hidden = !free.length;
   $("j-form-h").textContent = here.length ? "¿Eres otra persona? Apúntate aquí" : "¿Quién eres?";
@@ -613,10 +621,16 @@ $("j-form").addEventListener("submit", async (e) => {
 let meToken = null, opened = false;
 async function viewMe(token, quiet) {
   const m = await rpc("me", { p_token: token });
+  if (!m && L.mine[token]) {
+    // Saved on this device but no longer valid (released or removed): forget it and go back to the draw
+    const code = L.mine[token].code; delete L.mine[token]; keep();
+    return location.replace("#g=" + code);
+  }
   if (!m) return fail("Este enlace ya no vale", "Puede que te hayan quitado del sorteo. Pide a quien organiza que te mande el enlace del grupo para apuntarte otra vez.");
   meToken = token; head(m.group);
   const known = L.mine[token] || {};
-  L.mine[token] = { ...known, code: m.group.code, name: m.name, title: m.group.title }; keep();
+  L.mine[token] = { ...known, code: m.group.code, name: m.name, title: m.group.title, at: Date.now() }; keep();
+  $("notme-name").textContent = m.name;
   $("me-hi").textContent = "¡Listo, " + m.name + "!";
   myLink = link("p", token);
   // How many have picked their name, and who is still missing
@@ -684,6 +698,7 @@ const write = () => {
   grow($("me-hints")); $("me-hints").focus();
 };
 $("me-write").addEventListener("click", write);
+$("notme").addEventListener("click", () => { const code = L.mine[meToken] && L.mine[meToken].code; if (!code) return; choosing = code; location.hash = "g=" + code; });
 $("me-change").addEventListener("click", write);
 ["me-hints", "j-hints"].forEach((id) => $(id).addEventListener("input", (e) => grow(e.target)));
 $("me-hints").addEventListener("input", (e) => { e.target.dataset.dirty = "1"; $("me-status").textContent = ""; });
