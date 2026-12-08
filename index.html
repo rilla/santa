@@ -110,6 +110,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .steps .dot{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 15px Fredoka,system-ui,sans-serif;border:2px solid var(--line);color:var(--muted)}
 .steps .done .dot{background:var(--pine);border-color:var(--pine);color:#fff}
 .steps .now .dot{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+/* The ideas step shows either what to do or that it is done */
+#st-ideas .dot svg,#st-ideas.done .dot .n,#st-ideas .did,#st-ideas.done .todo{display:none}
+#st-ideas.done .dot svg{display:block}#st-ideas.done .did{display:inline}
+.steps .todo{display:block}
+.linkish{all:unset;cursor:pointer;color:var(--pine);text-decoration:underline;text-underline-offset:2px}
+.linkish:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .steps li:not(.done):not(.now){color:var(--muted)}
 .bar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:var(--pine);border-radius:4px;transition:width .4s}
@@ -142,8 +148,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .center{text-align:center;justify-items:center}
 
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.wrap,footer{position:relative;z-index:1}
-footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 16px 32px}
+.wrap{position:relative;z-index:1;padding-bottom:48px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.stage,.stage *{transition:none!important}.env-after{animation:none}.polaroid{transform:none}#snow{display:none}}
 </style>
@@ -236,10 +241,14 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <p class="note" id="me-undone" hidden>Quien organiza ha deshecho el sorteo, así que lo que viste en tu sobre ya no vale. Cuando se vuelva a sortear, abre tu sobre otra vez.</p>
         <ol class="steps">
           <li class="done"><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Te has apuntado.</b></span></li>
-          <li class="now"><span class="dot">2</span><span class="grow"><b>Falta el sorteo.</b> <span id="me-count"></span>
+          <li id="st-ideas"><span class="dot"><span class="n">2</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span class="grow">
+            <span class="todo"><b>Deja tus ideas de regalo.</b> Las verá quien te regale.</span>
+            <span class="todo"><button class="pine small" type="button" id="me-write">Escribir mis ideas</button></span>
+            <span class="did"><b>Has dejado tus ideas.</b> <button class="linkish" type="button" id="me-change">Cambiarlas</button></span></span></li>
+          <li id="st-draw"><span class="dot">3</span><span class="grow"><b>Falta el sorteo.</b> <span id="me-count"></span>
             <span class="bar" aria-hidden="true"><span id="me-bar"></span></span>
             <span class="muted" id="me-missing"></span></span></li>
-          <li><span class="dot">3</span><span><b>Abrirás tu sobre</b> aquí mismo.</span></li>
+          <li><span class="dot">4</span><span><b>Abrirás tu sobre</b> aquí mismo.</span></li>
         </ol>
       </div>
 
@@ -364,7 +373,6 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
     </div>
   </section>
 </main>
-<footer>Hecho con cariño para la familia</footer>
 
 <script>
 {
@@ -596,6 +604,7 @@ async function viewMe(token, quiet) {
   $("me-undone").hidden = !(known.seen && !m.receiver);
   $("env-changed").hidden = !(known.seen && m.receiver && known.seen !== m.receiver.name);
   if (document.activeElement !== $("me-hints") && !$("me-hints").dataset.dirty) $("me-hints").value = m.hints || "";
+  ideasStep(!!m.hints);
   names($("me-people"), m.group.people);
   const r = m.receiver;
   $("me-wait").hidden = !!r; $("me-env").hidden = !r;
@@ -633,10 +642,18 @@ function setOpen(o) {
 $("env-open").addEventListener("click", () => setOpen(true));
 $("env-close").addEventListener("click", () => setOpen(false));
 $("me-copy").addEventListener("click", (e) => copy(e.target, myLink));
+// Leaving ideas is the one thing people can do while they wait: it is "your turn" until done, then the draw is
+function ideasStep(done) {
+  $("st-ideas").classList.toggle("done", done); $("st-ideas").classList.toggle("now", !done);
+  $("st-draw").classList.toggle("now", done);
+}
+const toIdeas = () => { $("me-hints").scrollIntoView({ behavior: "smooth", block: "center" }); $("me-hints").focus({ preventScroll: true }); };
+$("me-write").addEventListener("click", toIdeas);
+$("me-change").addEventListener("click", toIdeas);
 $("me-hints").addEventListener("input", (e) => { e.target.dataset.dirty = "1"; $("me-status").textContent = ""; });
 $("me-save").addEventListener("click", async () => {
   const st = $("me-status"); st.textContent = "Guardando…";
-  try { await rpc("set_my_hints", { p_token: meToken, p_hints: $("me-hints").value }); $("me-hints").dataset.dirty = ""; st.textContent = "Guardadas. Quien te regale ya puede verlas."; }
+  try { await rpc("set_my_hints", { p_token: meToken, p_hints: $("me-hints").value }); $("me-hints").dataset.dirty = ""; ideasStep(!!$("me-hints").value.trim()); st.textContent = "Guardadas. Quien te regale ya puede verlas."; }
   catch (err) { st.textContent = err.message; }
 });
 
