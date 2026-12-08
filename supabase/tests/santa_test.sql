@@ -2,7 +2,7 @@
 -- Everything runs as the anon role, the same one the page uses.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(32);
 
 -- Helpers kept in a temp table: the tokens each step hands back
 create temp table t (k text primary key, v text);
@@ -54,12 +54,15 @@ select is((public.me((select v from t where k = 'pMarta')))::jsonb -> 'receiver'
 -- The memory: photo, label, caption and video
 select is((public.group_public((select v from t where k = 'g')))::jsonb ->> 'has_photo', 'false', 'no photo by default');
 select is(public.group_photo((select v from t where k = 'g')), null, 'group_photo is null without a photo');
-select lives_ok($$ select public.admin_set_memory((select v from t where k = 'a'), 'data:image/jpeg;base64,AAAA', 'Primera Estrofa', 'Una Canción de Navidad · 1993', 'https://drive.google.com/file/d/x/view') $$, 'the organizer sets the memory');
+select lives_ok($$ select public.admin_set_memory((select v from t where k = 'a'), 'data:image/jpeg;base64,AAAA', 'Primera Estrofa', 'Una Canción de Navidad · 1993', 'https://youtu.be/x', 'https://drive.google.com/uc?export=download&id=x') $$, 'the organizer sets the memory');
+select is((public.group_public((select v from t where k = 'g')))::jsonb ->> 'video_url', 'https://youtu.be/x', 'the link to watch is public');
+select is((public.group_public((select v from t where k = 'g')))::jsonb ->> 'download_url', 'https://drive.google.com/uc?export=download&id=x', 'the link to download is kept apart');
 select is((public.group_public((select v from t where k = 'g')))::jsonb ->> 'caption', 'Una Canción de Navidad · 1993', 'the caption is public');
 select is(public.group_photo((select v from t where k = 'g')), 'data:image/jpeg;base64,AAAA', 'the photo comes back');
-select throws_ok($$ select public.admin_set_memory((select v from t where k = 'a'), 'javascript:alert(1)', '', '', '') $$, 'P0001', 'BAD_PHOTO', 'only images or https photos');
-select throws_ok($$ select public.admin_set_memory((select v from t where k = 'a'), '', '', '', 'http://insecure') $$, 'P0001', 'BAD_VIDEO', 'only https videos');
-select throws_ok($$ select public.admin_set_memory('nope', '', '', '', '') $$, 'P0001', 'NO_GROUP', 'only the organizer sets the memory');
+select throws_ok($$ select public.admin_set_memory((select v from t where k = 'a'), 'javascript:alert(1)', '', '', '', '') $$, 'P0001', 'BAD_PHOTO', 'only images or https photos');
+select throws_ok($$ select public.admin_set_memory((select v from t where k = 'a'), '', '', '', 'http://insecure', '') $$, 'P0001', 'BAD_VIDEO', 'only https videos');
+select throws_ok($$ select public.admin_set_memory((select v from t where k = 'a'), '', '', '', '', 'ftp://x') $$, 'P0001', 'BAD_VIDEO', 'only https downloads');
+select throws_ok($$ select public.admin_set_memory('nope', '', '', '', '', '') $$, 'P0001', 'NO_GROUP', 'only the organizer sets the memory');
 
 select * from finish();
 rollback;
