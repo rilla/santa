@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amigo Invisible</title>
-<meta name="description" content="El Amigo Invisible de la familia: apúntate, deja tus pistas y abre tu sobre.">
+<meta name="description" content="El Amigo Invisible de la familia: apúntate, deja tus ideas de regalo y abre tu sobre.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,6 +37,9 @@ a{color:inherit}
 .facts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chip{padding:6px 12px;border-radius:999px;background:rgba(255,250,243,.12);border:1px solid rgba(255,250,243,.22);font-size:14px}
 .chip b{color:var(--gold);font-weight:700}
+.eyebrow{font:600 13px Fredoka,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.intro{max-width:34em;font-size:16px;color:rgba(255,250,243,.9)}
+@media(max-width:560px){h1{font-size:30px}.wrap{gap:18px}}
 
 /* Polaroid with camcorder-titler overlay */
 .polaroid{margin:10px 0 0;width:min(340px,86%);background:#fff;padding:12px 12px 14px;border-radius:6px;transform:rotate(-3deg);box-shadow:0 18px 36px rgba(0,0,0,.35);position:relative}
@@ -46,6 +49,9 @@ a{color:inherit}
 .ph .vhs{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
 .ph .titler{position:absolute;left:5%;bottom:5%;max-width:70%;margin:0;font:400 12cqw/.95 UnifrakturMaguntia,"Old English Text MT",serif;color:#f4f1ec;text-align:left;text-shadow:.35cqw .45cqw 0 #0b0b0b,.6cqw .8cqw .3cqw rgba(0,0,0,.6),-.35cqw 0 .25cqw rgba(255,255,255,.55),.35cqw 0 .25cqw rgba(255,255,255,.35);filter:blur(.25px)}
 .ph .flake{position:absolute;right:5%;top:6%;width:19cqw;height:19cqw;filter:drop-shadow(.6cqw .8cqw 0 #0b0b0b) blur(.3px)}
+/* The video is the family's present: a sticker on the photo, like a magazine's cover gift */
+.gift{position:absolute;top:-24px;left:-20px;width:96px;height:96px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-content:center;text-align:center;font:600 13px/1.1 Fredoka,system-ui,sans-serif;transform:rotate(-12deg);box-shadow:0 8px 18px rgba(0,0,0,.3);outline:2px dashed rgba(42,26,29,.35);outline-offset:-8px}
+.gift b{display:block;font-size:17px;font-weight:700}
 .polaroid figcaption{font:600 18px Fredoka,system-ui,sans-serif;color:var(--ink);padding-top:10px;text-align:center}
 .vsmall{font-size:14px;color:rgba(255,250,243,.78)}
 
@@ -54,6 +60,7 @@ a{color:inherit}
 .muted{color:var(--muted)}
 .card .sec{display:grid;gap:10px}
 .card .sec+.sec{border-top:2px dashed var(--line);padding-top:18px}
+.card [hidden]+.sec{border-top:0;padding-top:0}
 label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
 input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:46px}
 textarea{min-height:92px;resize:vertical}
@@ -86,39 +93,70 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .people .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:560px){.people li{grid-template-columns:minmax(0,1fr)}.people .acts{justify-content:flex-start}}
 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:600 15px Fredoka,system-ui;margin-right:8px;vertical-align:2px}
-.picks{display:flex;flex-wrap:wrap;gap:8px}
-.picks button{background:#f6e9df;color:var(--ink);font-size:17px;padding:10px 18px}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.picks button{background:#f6e9df;color:var(--ink);font:600 17px/1.15 Fredoka,system-ui,sans-serif;min-height:52px;border-radius:14px;padding:8px 10px;white-space:normal}
 .picks button[aria-checked="true"]{background:var(--pine);color:#fff}
+/* The way in stays within the thumb's reach while the list scrolls */
+.go{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:2;display:grid}
+.go button{min-height:56px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.go button:disabled{opacity:1;background:#ead9cf;color:var(--muted);box-shadow:none}
 .people .pn .pending{color:#a3172e}
 .hintbox{background:#eef6f1;border-radius:14px;padding:14px;display:grid;gap:8px}
 .theirs{justify-self:stretch;background:#f6efe6;border-radius:14px;padding:14px;display:grid;gap:4px;text-align:left}
 .theirs p{white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* Envelope */
-.envelope{display:grid;gap:14px;justify-items:center;text-align:center}
-.stage{width:min(420px,100%);aspect-ratio:420/300;position:relative}
-.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#flap{transform-box:fill-box;transform-origin:50% 0;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .3s .45s}
-#letter{opacity:0;transition:transform .8s .35s cubic-bezier(.3,1.2,.5,1),opacity .2s .3s}
+/* Personal page: where things stand */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
+.steps li>span:last-child{padding-top:3px}
+.steps .grow{display:grid;gap:6px;flex:1}
+.steps .dot{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 15px Fredoka,system-ui,sans-serif;border:2px solid var(--line);color:var(--muted)}
+.steps .done .dot{background:var(--pine);border-color:var(--pine);color:#fff}
+.steps .now .dot{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.steps li:not(.done):not(.now){color:var(--muted)}
+.bar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--pine);border-radius:4px;transition:width .4s}
+.keep{display:grid;gap:10px;background:#f6efe6;border-radius:14px;padding:14px}
+
+/* Envelope: the flap opens, the letter rises, the envelope falls away and the letter is read in place */
+.envelope{display:grid;gap:16px;justify-items:center;text-align:center}
+.stage{width:min(420px,100%);aspect-ratio:420/300;position:relative;transition:height .6s ease}
+.stage.out{aspect-ratio:auto}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:transform .5s ease,opacity .4s ease}
+.stage .env-front{z-index:2}
+.stage.out svg{transform:translateY(48px);opacity:0}
+.letter{position:absolute;z-index:1;left:9%;width:82%;top:43%;max-height:48%;overflow:hidden;background:#fff;color:var(--ink);border-radius:10px;padding:0 18px 20px;display:grid;gap:4px;justify-items:center;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.12);transition:transform .7s cubic-bezier(.3,1.2,.5,1),top .6s ease,max-height .6s ease,box-shadow .6s}
+.letter::before{content:"";justify-self:stretch;height:12px;margin:0 -18px 12px;background:var(--pine)}
+.lt-kicker{font:600 20px Fredoka,system-ui,sans-serif;color:var(--red)}
+.lt-rule{width:120px;height:8px;border-radius:4px;background:var(--gold);margin:4px 0 10px}
+.stage.rise .letter{transform:translateY(-62%)}
+.stage.out .letter{transform:rotate(-1.5deg);top:0;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#flap{transform-box:fill-box;transform-origin:50% 0;transition:transform .6s cubic-bezier(.3,1.3,.5,1),opacity .3s .4s}
 #seal{transition:opacity .3s}
 .stage.open #flap{transform:scaleY(-1);opacity:0}
-.stage.open #letter{opacity:1;transform:translateY(-120px)}
 .stage.open #seal{opacity:0}
+.env-closed{display:grid;gap:10px;justify-items:center}
+.env-hi{font:600 22px Fredoka,system-ui,sans-serif}
+.env-after{display:grid;gap:12px;justify-items:center;animation:fadein .5s both}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}}
 .who{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:clamp(36px,8vw,52px);color:var(--red);line-height:1.05;overflow-wrap:anywhere}
 .center{text-align:center;justify-items:center}
 
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap,footer{position:relative;z-index:1}
 footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 16px 32px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){#flap,#letter,#seal{transition:none}.polaroid{transform:none}#snow{display:none}}
+@media(prefers-reduced-motion:reduce){.stage,.stage *{transition:none!important}.env-after{animation:none}.polaroid{transform:none}#snow{display:none}}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main class="wrap solo" id="wrap">
   <header class="head">
+    <span class="eyebrow" id="t-eyebrow" hidden>Amigo Invisible</span>
     <h1 id="t-title">Amigo Invisible</h1>
     <div class="facts" id="facts" hidden></div>
+    <p class="intro" id="t-intro" hidden></p>
   </header>
 
   <section class="mem" id="mem" aria-label="Recuerdo de familia" hidden>
@@ -136,10 +174,11 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
         <p class="titler" id="m-label" aria-hidden="true"></p>
       </div>
       <figcaption id="m-cap"></figcaption>
+      <span class="gift" id="m-gift" hidden><b>De regalo</b>el vídeo</span>
     </figure>
     <div class="row" style="justify-content:center" id="m-video">
       <a class="btn gold" id="m-video-a" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Ver el vídeo</a>
-      <a class="btn ghost" id="m-down-a" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Descargar</a>
+      <a class="btn ghost" id="m-down-a" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Descargarlo</a>
     </div>
   </section>
 
@@ -160,7 +199,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
       </div>
       <form class="sec" id="create">
         <h2 id="create-h">Organiza vuestro Amigo Invisible</h2>
-        <p class="muted">Creas el sorteo, mandas un enlace al grupo de la familia y cada uno se apunta solo, con sus pistas. Cuando estén todos, sorteas. Nadie, ni tú, ve quién le regala a quién.</p>
+        <p class="muted">Creas el sorteo, mandas un enlace al grupo de la familia y cada uno elige su nombre y deja sus ideas de regalo. Cuando estén todos, sorteas. Nadie, ni tú, ve quién le regala a quién.</p>
         <div class="fields">
           <div class="full"><label for="c-title">Nombre</label><input id="c-title" maxlength="60" placeholder="Amigo Invisible de la familia" required></div>
           <div><label for="c-budget">Presupuesto</label><input id="c-budget" maxlength="30" placeholder="30 €"></div>
@@ -179,10 +218,10 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
       </div>
       <form class="sec" id="j-form">
         <h2 id="j-form-h">¿Quién eres?</h2>
-        <p class="muted">Toca tu nombre y, si quieres, deja unas pistas de lo que te gustaría. Quien te regale las verá al abrir su sobre.</p>
         <div class="picks" id="j-names" role="radiogroup" aria-label="Tu nombre"></div>
-        <div><label for="j-hints">Tus pistas (opcional)</label><textarea id="j-hints" maxlength="500" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea></div>
-        <div class="row"><button class="gold" type="submit" id="j-go" disabled>Elige tu nombre</button><span class="status" id="j-status"></span></div>
+        <div id="j-ideas" hidden><label for="j-hints">Ideas para quien te regale <span class="muted">(opcional)</span></label><textarea id="j-hints" maxlength="500" rows="3" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea></div>
+        <span class="status err" id="j-status"></span>
+        <div class="go"><button class="gold big" type="submit" id="j-go" disabled>Toca tu nombre</button></div>
       </form>
       <p class="muted" id="j-none" hidden></p>
       <div class="sec" id="j-others">
@@ -197,26 +236,37 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
       <div class="card" id="me-wait">
         <h2 id="me-hi"></h2>
         <p class="note" id="me-undone" hidden>Quien organiza ha deshecho el sorteo, así que lo que viste en tu sobre ya no vale. Cuando se vuelva a sortear, abre tu sobre otra vez.</p>
-        <p class="muted">Ya estás en el sorteo. Cuando se haga, vuelve a esta página para abrir tu sobre y ver a quién le regalas.</p>
-        <div class="note">Guárdate tu enlace personal: mándatelo a ti mismo por WhatsApp. Con él abres tu sobre desde cualquier móvil, aunque el enlace del grupo se pierda.</div>
-        <div class="linkbox"><code id="me-link"></code><button class="pine small" type="button" id="me-copy">Copiar</button><a class="btn ghost small" id="me-wa" target="_blank" rel="noopener">WhatsApp</a></div>
+        <ol class="steps">
+          <li class="done"><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Has elegido tu nombre.</b></span></li>
+          <li class="now"><span class="dot">2</span><span class="grow"><b>Falta el sorteo.</b> <span id="me-count"></span>
+            <span class="bar" aria-hidden="true"><span id="me-bar"></span></span>
+            <span class="muted" id="me-missing"></span></span></li>
+          <li><span class="dot">3</span><span><b>Abrirás tu sobre</b> aquí mismo.</span></li>
+        </ol>
+        <div class="keep">
+          <p>Para abrir el sobre desde otro móvil, guárdate tu enlace.</p>
+          <div class="row"><a class="btn pine" id="me-wa" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Mandármelo por WhatsApp</a><button class="ghost small" type="button" id="me-copy">Copiar</button></div>
+        </div>
       </div>
 
       <div class="envelope" id="me-env" hidden>
-        <div class="stage" id="stage" aria-hidden="true">
-          <svg viewBox="0 0 420 300">
+        <!-- The letter sits between the back and the front of the envelope, so it can rise out of it -->
+        <div class="stage" id="stage">
+          <svg class="env-back" viewBox="0 0 420 300" aria-hidden="true">
+            <ellipse cx="210" cy="292" rx="180" ry="10" fill="rgba(0,0,0,.22)"/>
+            <rect x="30" y="90" width="360" height="190" rx="12" fill="#e5d0c1"/>
+          </svg>
+          <div class="letter" id="letter" aria-live="polite">
+            <p class="lt-kicker">Le regalas a…</p>
+            <p class="who" id="r-who"></p>
+            <span class="lt-rule" aria-hidden="true"></span>
+            <div class="theirs"><h3>Sus ideas</h3><p id="r-hints"></p></div>
+          </div>
+          <svg class="env-front" viewBox="0 0 420 300" aria-hidden="true">
             <defs>
               <linearGradient id="gEnv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf3"/><stop offset="1" stop-color="#f1e2d6"/></linearGradient>
               <linearGradient id="gFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e8dc"/><stop offset="1" stop-color="#e8d3c4"/></linearGradient>
             </defs>
-            <ellipse cx="210" cy="292" rx="180" ry="10" fill="rgba(0,0,0,.22)"/>
-            <rect x="30" y="90" width="360" height="190" rx="12" fill="#e5d0c1"/>
-            <g id="letter">
-              <rect x="62" y="104" width="296" height="160" rx="8" fill="#fff"/>
-              <rect x="62" y="104" width="296" height="14" rx="7" fill="#1f5a43"/>
-              <text x="210" y="168" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#86172a">Le regalas a…</text>
-              <rect x="120" y="186" width="180" height="8" rx="4" fill="#f2c14e"/>
-            </g>
             <path d="M30 120 L210 210 L390 120 L390 268 Q390 280 378 280 L42 280 Q30 280 30 268 Z" fill="url(#gEnv)"/>
             <path d="M30 280 L170 180 M390 280 L250 180" stroke="#e8d6c8" stroke-width="3"/>
             <path id="flap" d="M30 102 Q30 90 42 90 L378 90 Q390 90 390 102 L210 214 Z" fill="url(#gFlap)" stroke="#e3cdbd" stroke-width="2"/>
@@ -227,27 +277,24 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
             </g>
           </svg>
         </div>
-        <div id="env-closed" style="display:grid;gap:8px;justify-items:center">
+        <div id="env-closed" class="env-closed">
           <p class="note" id="env-changed" hidden style="color:var(--ink)">Ojo: el sorteo se ha repetido y te ha tocado otra persona. Lo que viste antes ya no vale: abre tu sobre otra vez.</p>
-          <p style="font-weight:700;font-size:18px" id="env-hi"></p>
+          <p class="env-hi" id="env-hi"></p>
           <button class="gold big" type="button" id="env-open">Abrir mi sobre</button>
-          <p class="vsmall">Asegúrate de que nadie está mirando.</p>
+          <p class="vsmall">Que nadie esté mirando tu pantalla.</p>
         </div>
-        <div class="card center" id="env-result" hidden style="width:100%">
-          <p>Eres el amigo invisible de</p>
-          <p class="who" id="r-who"></p>
-          <p class="muted">Guárdalo en secreto hasta el día del intercambio.</p>
-          <div class="theirs"><h3>Sus pistas</h3><p id="r-hints"></p></div>
-          <div class="row" style="justify-content:center"><button class="ghost small" type="button" id="env-close">Cerrar el sobre</button></div>
+        <div class="env-after" id="env-result" hidden>
+          <p>Guárdalo en secreto hasta el día del intercambio.</p>
+          <button class="ghost small" type="button" id="env-close">Cerrar el sobre</button>
         </div>
       </div>
 
       <div class="card">
         <div class="sec">
           <div class="hintbox">
-            <label for="me-hints" style="margin:0"><h3>Tus pistas para tu amigo invisible</h3></label>
+            <label for="me-hints" style="margin:0"><h3>Tus ideas de regalo</h3></label>
             <textarea id="me-hints" maxlength="500" placeholder="Libros, chocolate negro, algo para la cocina… nada de colonias"></textarea>
-            <div class="row"><button class="pine small" type="button" id="me-save">Guardar mis pistas</button><span class="status" id="me-status"></span></div>
+            <div class="row"><button class="pine small" type="button" id="me-save">Guardar</button><span class="status" id="me-status"></span></div>
           </div>
         </div>
         <div class="sec">
@@ -275,7 +322,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
       </div>
       <div class="sec">
         <h3><span class="num">2</span>Invita a la familia</h3>
-        <p class="muted">Manda este enlace al grupo de la familia. Cada uno toca su nombre y deja sus pistas.</p>
+        <p class="muted">Manda este enlace al grupo de la familia. Cada uno toca su nombre y deja sus ideas de regalo.</p>
         <div class="linkbox"><code id="a-join"></code><button class="pine small" type="button" id="a-join-copy">Copiar</button><a class="btn ghost small" id="a-join-wa" target="_blank" rel="noopener">WhatsApp</a></div>
         <div class="row"><a class="btn ghost small" id="a-join-me" href="#">Elegir mi nombre</a></div>
       </div>
@@ -314,7 +361,7 @@ footer{text-align:center;font-size:13px;color:rgba(255,250,243,.6);padding:8px 1
             <div><label for="e-budget">Presupuesto</label><input id="e-budget" maxlength="30"></div>
             <div><label for="e-day">Día del intercambio</label><input id="e-day" type="date"></div>
             <div class="full"><label for="e-place">Dónde y cuándo</label><input id="e-place" maxlength="80"></div>
-            <div class="full"><label for="e-intro">Invitación</label><input id="e-intro" maxlength="160" placeholder="¡Este año también hay amigo invisible! Apúntate y deja tus pistas."><p class="muted" style="font-size:14px;margin-top:4px">Sale en la tarjeta que muestra WhatsApp al compartir el enlace del grupo.</p></div>
+            <div class="full"><label for="e-intro">Invitación</label><input id="e-intro" maxlength="160" placeholder="¡Este año también hay amigo invisible! Elige tu nombre y deja tus ideas de regalo."><p class="muted" style="font-size:14px;margin-top:4px">Sale en la tarjeta que muestra WhatsApp al compartir el enlace del grupo.</p></div>
           </div>
           <div class="row"><button class="pine small" type="submit">Guardar</button><span class="status" id="e-status"></span></div>
         </form>
@@ -393,6 +440,8 @@ function fmtDate(iso) {
 }
 function head(g) {
   $("t-title").textContent = (g && g.title) || "Amigo Invisible";
+  $("t-eyebrow").hidden = !g;
+  $("t-intro").hidden = true;  // the invitation only on the page where people join
   document.title = (g && g.title) || "Amigo Invisible";
   const f = $("facts"); f.textContent = "";
   if (g) {
@@ -415,6 +464,7 @@ async function memory(g) {
   $("m-cap").textContent = g.caption || ""; $("m-cap").hidden = !g.caption;
   $("m-img").alt = g.caption || "Foto de recuerdo";
   $("m-video").hidden = !hasVideo;
+  $("m-gift").hidden = !hasVideo;
   $("m-video-a").hidden = !g.video_url; $("m-video-a").href = g.video_url || "";
   $("m-down-a").hidden = !g.download_url; $("m-down-a").href = g.download_url || "";
   if (hasPhoto) { const src = await photoOf(g.code); if (src) $("m-img").src = src; }
@@ -470,6 +520,7 @@ async function viewJoin(code) {
   const g = await rpc("group_public", { p_code: code });
   if (!g) return fail("No encuentro este sorteo", "Revisa que el enlace esté completo, o pide a quien organiza que te lo mande otra vez.");
   joinCode = code; head(g);
+  $("t-intro").textContent = g.intro || ""; $("t-intro").hidden = !g.intro;
   // People who joined from this phone: never open one of them on their own, it may be someone else holding the phone
   const here = hereIn(code).filter((p) => g.people.includes(p.name));
   // After the draw a free name would be an open envelope, so picking is closed: latecomers get their link from the organizer
@@ -491,7 +542,7 @@ async function viewJoin(code) {
     : "Quien organiza todavía no ha escrito la lista de participantes. Vuelve a abrir el enlace en un rato.";
   picked = null; pickList(free);
   const inside = g.people.filter((n) => !g.free.includes(n));
-  $("j-others").hidden = g.drawn || !g.people.length;
+  $("j-others").hidden = g.drawn || !inside.length;
   names($("j-people"), inside); $("j-empty").hidden = inside.length > 0;
   show("v-join");
 }
@@ -505,10 +556,11 @@ function pickList(free) {
       picked = n;
       box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
       $("j-go").disabled = false; $("j-go").textContent = "Soy " + n + ", entrar"; $("j-status").textContent = "";
+      $("j-ideas").hidden = false;
     });
     box.append(b);
   });
-  $("j-go").disabled = true; $("j-go").textContent = "Elige tu nombre";
+  $("j-go").disabled = true; $("j-go").textContent = "Toca tu nombre"; $("j-ideas").hidden = true;
 }
 $("j-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -530,8 +582,13 @@ async function viewMe(token, quiet) {
   meToken = token; head(m.group);
   const known = L.mine[token] || {};
   L.mine[token] = { ...known, code: m.group.code, name: m.name, title: m.group.title }; keep();
-  $("me-hi").textContent = "¡Estás dentro, " + m.name + "!";
-  $("me-link").textContent = link("p", token);
+  $("me-hi").textContent = "¡Ya estás dentro, " + m.name + "!";
+  myLink = link("p", token);
+  // How many have picked their name, and who is still missing
+  const all = m.group.people.length, out = m.group.free || [], inside = all - out.length;
+  $("me-count").textContent = out.length ? "Han entrado " + inside + " de " + all + "." : "Ya estáis todos: solo falta que quien organiza sortee.";
+  $("me-bar").style.width = (all ? Math.round(100 * inside / all) : 0) + "%";
+  $("me-missing").textContent = out.length ? "Faltan: " + out.join(", ") : "";
   $("me-wa").href = wa("Mi enlace del " + (m.group.title || "Amigo Invisible") + ", para abrir mi sobre (no lo compartas): " + link("p", token));
   // The organizer can repeat or undo the draw after people have looked: say so, or they will shop for the wrong person
   $("me-undone").hidden = !(known.seen && !m.receiver);
@@ -541,25 +598,39 @@ async function viewMe(token, quiet) {
   const r = m.receiver;
   $("me-wait").hidden = !!r; $("me-env").hidden = !r;
   if (r) {
-    $("env-hi").textContent = "Hola, " + m.name + ". Tu sobre te está esperando.";
+    $("env-hi").textContent = m.name + ", tu sobre te espera";
     $("r-who").textContent = r.name;
-    $("r-hints").textContent = r.hints || "Todavía no ha dejado pistas. Vuelve a mirar más adelante.";
+    $("r-hints").textContent = r.hints || "Todavía no ha dejado ideas. Vuelve a mirar más adelante.";
     $("r-hints").className = r.hints ? "" : "muted";
   }
   if (!quiet) setOpen(false);
   show("v-me");
 }
+let myLink = "", steps = [];
 function setOpen(o) {
   opened = o;
-  if (o && L.mine[meToken]) { L.mine[meToken].seen = $("r-who").textContent; keep(); $("env-changed").hidden = true; }
-  $("stage").classList.toggle("open", o);
-  $("env-closed").hidden = o;
-  if (!o) $("env-result").hidden = true;
-  else setTimeout(() => { if (opened) $("env-result").hidden = false; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
+  const st = $("stage"), letter = $("letter"), quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  steps.forEach(clearTimeout); steps = [];
+  if (!o) {
+    st.classList.remove("open", "rise", "out"); st.style.height = ""; letter.style.maxHeight = "";
+    $("env-closed").hidden = false; $("env-result").hidden = true;
+    return;
+  }
+  if (L.mine[meToken]) { L.mine[meToken].seen = $("r-who").textContent; keep(); $("env-changed").hidden = true; }
+  $("env-closed").hidden = true;
+  const at = (ms, fn) => steps.push(setTimeout(fn, quick ? 0 : ms));
+  st.classList.add("open");                     // the flap opens
+  at(450, () => st.classList.add("rise"));      // the letter rises out
+  at(1150, () => {                              // the envelope falls away and the letter is read in place
+    const h = letter.scrollHeight;
+    st.style.height = st.offsetHeight + "px";
+    requestAnimationFrame(() => { st.classList.add("out"); letter.style.maxHeight = h + "px"; st.style.height = h + 24 + "px"; });
+  });
+  at(1700, () => { if (opened) $("env-result").hidden = false; });
 }
 $("env-open").addEventListener("click", () => setOpen(true));
 $("env-close").addEventListener("click", () => setOpen(false));
-$("me-copy").addEventListener("click", (e) => copy(e.target, $("me-link").textContent));
+$("me-copy").addEventListener("click", (e) => copy(e.target, myLink));
 $("me-hints").addEventListener("input", (e) => { e.target.dataset.dirty = "1"; $("me-status").textContent = ""; });
 $("me-save").addEventListener("click", async () => {
   const st = $("me-status"); st.textContent = "Guardando…";
@@ -581,7 +652,7 @@ function renderAdmin(a) {
   $("a-self").textContent = self;
   $("a-self-wa").href = wa("Mi enlace para organizar el " + t + " (no lo compartas): " + self);
   $("a-join").textContent = join;
-  $("a-join-wa").href = wa("¡Apuntaos al " + t + "! Entrad aquí, tocad vuestro nombre y dejad unas pistas de lo que os gustaría:\n" + join);
+  $("a-join-wa").href = wa("¡Apuntaos al " + t + "! Entrad aquí, tocad vuestro nombre y dejad vuestras ideas de regalo:\n" + join);
   $("a-join-me").href = "#g=" + g.code;
   $("a-join-me").textContent = hereIn(g.code).length ? "Ver mi sobre" : "Elegir mi nombre";
   ["title", "budget", "place", "intro"].forEach((k) => { const el = $("e-" + k); if (document.activeElement !== el) el.value = g[k] || ""; });
@@ -598,7 +669,7 @@ function renderAdmin(a) {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.className = "pn"; n.textContent = p.name;
     const s = document.createElement("small");
-    if (p.claimed) s.textContent = p.has_hints ? "con pistas" : "sin pistas";
+    if (p.claimed) s.textContent = p.has_hints ? "con ideas" : "sin ideas";
     else { s.textContent = g.drawn ? "no ha entrado: mándale su enlace" : "todavía no ha entrado"; s.className = "pending"; }
     n.append(s);
     const acts = document.createElement("div"); acts.className = "acts";
@@ -640,7 +711,7 @@ function renderAdmin(a) {
   $("a-draw").className = g.drawn ? "ghost small" : "gold";
   $("a-undo").hidden = $("a-redo-note").hidden = !g.drawn;
   $("a-tell").hidden = !g.drawn;
-  $("a-tell-wa").href = wa((redrawn ? "¡Ojo! He repetido el sorteo del " + t + ": lo que visteis antes ya no vale. Volved a abrir vuestro sobre." : "¡Ya está hecho el sorteo del " + t + "! Abrid vuestro sobre para ver a quién le regaláis y sus pistas.")
+  $("a-tell-wa").href = wa((redrawn ? "¡Ojo! He repetido el sorteo del " + t + ": lo que visteis antes ya no vale. Volved a abrir vuestro sobre." : "¡Ya está hecho el sorteo del " + t + "! Abrid vuestro sobre para ver a quién le regaláis y sus ideas.")
     + " Entrad con vuestro enlace personal o con este, desde el móvil con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join);
 }
 let redrawn = false;

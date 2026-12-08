@@ -1,13 +1,15 @@
 // santa.rilla.es/s/<code>/card.png: the picture in WhatsApp's card.
-// Drawn from the draw as it is now, so changing the photo or the invitation in
-// the panel is enough. Same look as the page: the polaroid with its titler
-// label, the draw's name and the invitation on the holly red.
+// WhatsApp already writes the draw's name and invitation under the picture,
+// so the picture carries what text cannot: the family photo as a polaroid
+// (titler label and snowflake, like the page), the name, and the date and
+// budget. It is seen at about 40% in the chat, hence few, large words.
+// Drawn from the draw as it is now: changing it in the panel is enough.
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { rpc, validCode } from "./_supabase.js";
-import { DEFAULT_INTRO } from "./share.js";
 
-const RED = "#86172a", GOLD = "#f2c14e", PAPER = "#fffaf3", INK = "#2a1a1d";
+const GOLD = "#f2c14e", PAPER = "#fffaf3", INK = "#2a1a1d";
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 // Only the letters actually drawn are fetched, as TrueType (what the renderer reads)
 async function font(family, weight, text) {
@@ -19,41 +21,56 @@ async function font(family, weight, text) {
 
 const box = (style, ...children) => ({ type: "div", props: { style: { display: "flex", ...style }, children } });
 
+// The snowflake from the page's polaroid: six arms around the centre
+function flake(size) {
+  const arm = (deg) => ({ type: "g", props: { transform: `rotate(${deg} 50 50)`, children: [
+    { type: "path", props: { d: "M50 50V6" } },
+    { type: "path", props: { d: "M50 22L38 12M50 22L62 12M50 36L40 28M50 36L60 28" } },
+  ] } });
+  return { type: "svg", props: { width: size, height: size, viewBox: "0 0 100 100", style: { position: "absolute", right: 16, top: 14 },
+    children: [{ type: "g", props: { stroke: "#f4f1ec", strokeWidth: 9, strokeLinecap: "square", fill: "none", children: [0, 60, 120, 180, 240, 300].map(arm) } }] } };
+}
+
 export async function GET(request) {
   const code = new URL(request.url).searchParams.get("code");
   const g = validCode(code) ? await rpc("group_public", { p_code: code }).catch(() => null) : null;
-  const title = (g && g.title) || "Amigo Invisible";
-  const intro = (g && g.intro) || DEFAULT_INTRO;
+  // The last two words stay together, so no word is left alone on the last line
+  const title = ((g && g.title) || "Amigo Invisible").replace(/ (\S+)$/, "\u00a0$1");
   const label = (g && g.photo_label) || "";
+  const [, m, d] = (g && g.day ? g.day : "").split("-").map(Number);
+  const facts = [m && d ? `${d} ${MONTHS[m - 1]}` : "", (g && g.budget) || ""].filter(Boolean);
   const stored = g && g.has_photo ? await rpc("group_photo", { p_code: code }).catch(() => null) : null;
   // Only photos stored in the draw itself: an address would have this server fetch whatever an organizer typed
   const photo = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(stored || "") ? stored : null;
 
   const polaroid = photo && box(
-    { flexDirection: "column", flexShrink: 0, background: "#fff", padding: "16px 16px 24px", borderRadius: 8, transform: "rotate(-3deg)", boxShadow: "0 24px 48px rgba(0,0,0,.35)" },
-    box({ position: "relative", width: 440, height: 334, overflow: "hidden", borderRadius: 4, background: "#1a1a1a" },
-      { type: "img", props: { src: photo, width: 440, height: 334, style: { objectFit: "cover" } } },
-      label ? box({ position: "absolute", left: 22, bottom: 18, width: 300, fontFamily: "Titler", fontSize: 54, lineHeight: 0.95, color: "#f4f1ec", textShadow: "2px 3px 0 #0b0b0b" }, label) : null),
+    { flexDirection: "column", flexShrink: 0, background: "#fff", padding: "14px 14px 20px", borderRadius: 8, transform: "rotate(-3deg)", boxShadow: "0 22px 44px rgba(0,0,0,.4)" },
+    box({ position: "relative", width: 300, height: 228, overflow: "hidden", borderRadius: 4, background: "#1a1a1a" },
+      { type: "img", props: { src: photo, width: 300, height: 228, style: { objectFit: "cover" } } },
+      flake(58),
+      label ? box({ position: "absolute", left: 16, bottom: 12, width: 230, fontFamily: "Titler", fontSize: 38, lineHeight: 0.95, color: "#f4f1ec", textShadow: "2px 3px 0 #0b0b0b" }, label) : null),
   );
 
-  const words = box({ flexDirection: "column", width: photo ? 560 : 1000, gap: 28, justifyContent: "center", alignItems: photo ? "flex-start" : "center", textAlign: photo ? "left" : "center" },
-    box({ fontFamily: "Fredoka", fontSize: title.length > 30 ? 60 : 76, fontWeight: 700, lineHeight: 1.05, color: PAPER }, title),
-    box({ fontFamily: "Fredoka", fontSize: 34, fontWeight: 500, lineHeight: 1.3, color: "rgba(255,250,243,.9)" }, intro),
-    box({ fontFamily: "Fredoka", fontSize: 28, fontWeight: 700, color: INK, background: GOLD, borderRadius: 999, padding: "12px 30px" }, "Toca y elige tu nombre"),
+  const words = box({ flexDirection: "column", width: photo ? 344 : 680, gap: 18, alignItems: photo ? "flex-start" : "center", textAlign: photo ? "left" : "center" },
+    box({ fontFamily: "Fredoka", fontSize: 22, fontWeight: 600, letterSpacing: "0.12em", color: GOLD }, "AMIGO INVISIBLE"),
+    box({ fontFamily: "Fredoka", fontSize: title.length > 40 ? 44 : 52, fontWeight: 700, lineHeight: 1.02, color: PAPER }, title),
+    facts.length ? box({ gap: 10, flexWrap: "wrap" },
+      ...facts.map((f, i) => box({ fontFamily: "Fredoka", fontSize: 26, fontWeight: 600, borderRadius: 999,
+        ...(i === 0 ? { color: INK, background: GOLD, padding: "6px 20px" } : { color: PAPER, border: "3px solid rgba(255,250,243,.5)", padding: "3px 18px" }) }, f))) : null,
   );
 
-  const text = title + intro + label + "Toca y elige tu nombre";
+  const text = "AMIGO INVISIBLE" + title + facts.join("") + label;
   const fonts = [];
-  for (const [name, family, weight] of [["Fredoka", "Fredoka", 700], ["Fredoka", "Fredoka", 500], ["Titler", "UnifrakturMaguntia", 400]]) {
+  for (const [name, family, weight] of [["Fredoka", "Fredoka", 700], ["Fredoka", "Fredoka", 600], ["Titler", "UnifrakturMaguntia", 400]]) {
     try { fonts.push({ name, data: await font(family, weight, text), weight, style: "normal" }); } catch (e) { /* the others will do */ }
   }
 
   const svg = await satori(
-    box({ width: "100%", height: "100%", alignItems: "center", gap: 56, padding: "0 72px", background: `radial-gradient(ellipse at 50% 0%, #a0213a 0%, ${RED} 50%, #6c1021 100%)` },
+    box({ width: "100%", height: "100%", alignItems: "center", justifyContent: photo ? "flex-start" : "center", gap: 40, padding: "0 44px", background: "radial-gradient(ellipse at 50% 0%, #a0213a 0%, #86172a 50%, #6c1021 100%)" },
       polaroid, words),
-    { width: 1200, height: 630, fonts },
+    { width: 800, height: 420, fonts },
   );
-  // Laid out at 1200x630 but delivered at 800 wide: WhatsApp drops the large preview for images over ~300 KB
-  const png = new Resvg(svg, { fitTo: { mode: "width", value: 800 } }).render().asPng();
+  // 800 wide keeps it under ~300 KB, past which WhatsApp drops the large preview
+  const png = new Resvg(svg).render().asPng();
   return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=300, s-maxage=300" } });
 }
