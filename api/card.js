@@ -100,7 +100,8 @@ export async function GET(request) {
       ...snow(code, 800, 420), art, words),
     { width: 800, height: 420, fonts },
   );
-  // 800 wide keeps it under ~300 KB, past which WhatsApp drops the large preview
+  // 800 wide keeps it under ~300 KB, past which WhatsApp drops the large preview.
+  // Never cached on the way: right after the draw a stale picture would stick in WhatsApp for good
   const png = new Resvg(svg).render().asPng();
-  return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=300, s-maxage=300" } });
+  return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "no-store" } });
 }

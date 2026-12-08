@@ -32,5 +32,5 @@ export async function GET(request) {
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${esc(app)}">
 </head><body><script>location.replace(${JSON.stringify(app)})</script><a href="${esc(app)}">${esc(title)}</a></body></html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" } });
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
