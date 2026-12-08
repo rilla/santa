@@ -31,6 +31,21 @@ function flake(size) {
     children: [{ type: "g", props: { stroke: "#f4f1ec", strokeWidth: 9, strokeLinecap: "square", fill: "none", children: [0, 60, 120, 180, 240, 300].map(arm) } }] } };
 }
 
+// After the draw: the closed envelope from the page, gold seal and all
+function envelope() {
+  const el = (type, props) => ({ type, props });
+  return box({ flexShrink: 0, transform: "rotate(-4deg)" }, el("svg", { width: 336, height: 240, viewBox: "0 0 420 300", children: [
+    el("ellipse", { cx: 210, cy: 292, rx: 180, ry: 10, fill: "rgba(0,0,0,.25)" }),
+    el("rect", { x: 30, y: 90, width: 360, height: 190, rx: 12, fill: "#e5d0c1" }),
+    el("path", { d: "M30 120 L210 210 L390 120 L390 268 Q390 280 378 280 L42 280 Q30 280 30 268 Z", fill: "#fbf1e8" }),
+    el("path", { d: "M30 280 L170 180 M390 280 L250 180", stroke: "#e8d6c8", strokeWidth: 3, fill: "none" }),
+    el("path", { d: "M30 102 Q30 90 42 90 L378 90 Q390 90 390 102 L210 214 Z", fill: "#efdccd", stroke: "#e3cdbd", strokeWidth: 2 }),
+    el("circle", { cx: 210, cy: 206, r: 30, fill: "#b8892a" }),
+    el("circle", { cx: 210, cy: 204, r: 27, fill: "#f2c14e" }),
+    el("path", { d: "M210 186 l6 12 13 2 -9.5 9 2.3 13 -11.8-6.2 -11.8 6.2 2.3-13 -9.5-9 13-2z", fill: "#b8892a" }),
+  ] }));
+}
+
 // Snow like the page's, caught mid-fall: placed from the draw's code so a draw always gets the same snowfall
 function snow(code, w, h) {
   let seed = [...(code || "santa")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -50,7 +65,7 @@ export async function GET(request) {
   const label = (g && g.photo_label) || "";
   const [, m, d] = (g && g.day ? g.day : "").split("-").map(Number);
   const facts = [m && d ? `${d} ${MONTHS[m - 1]}` : "", (g && g.budget) || ""].filter(Boolean);
-  const stored = g && g.has_photo ? await rpc("group_photo", { p_code: code }).catch(() => null) : null;
+  const stored = g && g.has_photo && !g.drawn ? await rpc("group_photo", { p_code: code }).catch(() => null) : null;
   // Only photos stored in the draw itself: an address would have this server fetch whatever an organizer typed
   const photo = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(stored || "") ? stored : null;
 
@@ -62,23 +77,27 @@ export async function GET(request) {
       label ? box({ position: "absolute", left: 16, bottom: 12, width: 230, fontFamily: "Titler", fontSize: 38, lineHeight: 0.95, color: "#f4f1ec", textShadow: "2px 3px 0 #0b0b0b" }, label) : null),
   );
 
-  const words = box({ flexDirection: "column", width: photo ? 344 : 680, gap: 18, alignItems: photo ? "flex-start" : "center", textAlign: photo ? "left" : "center" },
-    box({ fontFamily: "Fredoka", fontSize: 22, fontWeight: 600, letterSpacing: "0.12em", color: GOLD }, "AMIGO INVISIBLE"),
+  const drawn = !!(g && g.drawn);
+  const eyebrow = drawn ? "¡YA ESTÁ EL SORTEO!" : "AMIGO INVISIBLE";
+  // The picture on the left: the envelope once drawn, the family photo before
+  const art = drawn ? envelope() : polaroid;
+  const words = box({ flexDirection: "column", width: art ? 344 : 680, gap: 18, alignItems: art ? "flex-start" : "center", textAlign: art ? "left" : "center" },
+    box({ fontFamily: "Fredoka", fontSize: 22, fontWeight: 600, letterSpacing: "0.12em", color: GOLD }, eyebrow),
     box({ fontFamily: "Fredoka", fontSize: title.length > 40 ? 44 : 52, fontWeight: 700, lineHeight: 1.02, color: PAPER }, title),
     facts.length ? box({ gap: 10, flexWrap: "wrap" },
       ...facts.map((f, i) => box({ fontFamily: "Fredoka", fontSize: 26, fontWeight: 600, borderRadius: 999,
         ...(i === 0 ? { color: INK, background: GOLD, padding: "6px 20px" } : { color: PAPER, border: "3px solid rgba(255,250,243,.5)", padding: "3px 18px" }) }, f))) : null,
   );
 
-  const text = "AMIGO INVISIBLE" + title + facts.join("") + label;
+  const text = eyebrow + title + facts.join("") + label;
   const fonts = [];
   for (const [name, family, weight] of [["Fredoka", "Fredoka", 700], ["Fredoka", "Fredoka", 600], ["Titler", "UnifrakturMaguntia", 400]]) {
     try { fonts.push({ name, data: await font(family, weight, text), weight, style: "normal" }); } catch (e) { /* the others will do */ }
   }
 
   const svg = await satori(
-    box({ position: "relative", width: "100%", height: "100%", alignItems: "center", justifyContent: photo ? "flex-start" : "center", gap: 40, padding: "0 44px", background: "radial-gradient(ellipse at 50% 0%, #a0213a 0%, #86172a 50%, #6c1021 100%)" },
-      ...snow(code, 800, 420), polaroid, words),
+    box({ position: "relative", width: "100%", height: "100%", alignItems: "center", justifyContent: art ? "flex-start" : "center", gap: 40, padding: "0 44px", background: "radial-gradient(ellipse at 50% 0%, #a0213a 0%, #86172a 50%, #6c1021 100%)" },
+      ...snow(code, 800, 420), art, words),
     { width: 800, height: 420, fonts },
   );
   // 800 wide keeps it under ~300 KB, past which WhatsApp drops the large preview

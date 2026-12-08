@@ -782,7 +782,8 @@ function renderAdmin(a) {
   $("a-undo").hidden = $("a-redo-note").hidden = !g.drawn;
   $("a-tell").hidden = !g.drawn;
   $("a-tell-wa").href = wa((redrawn ? "¡Ojo! He repetido el sorteo del " + t + ": lo que visteis antes ya no vale. Volved a abrir vuestro sobre." : "¡Ya está hecho el sorteo del " + t + "! Abrid vuestro sobre para ver a quién le regaláis y sus ideas.")
-    + " Abridlo con vuestro enlace personal o con este, desde el dispositivo con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join);
+    + " Abridlo con vuestro enlace personal o con este, desde el dispositivo con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join + "?sobre");
+  // "?sobre": a link WhatsApp has not seen, so it fetches the card with the envelope instead of reusing the sign-up one
 }
 let redrawn = false;
 $("a-self-copy").addEventListener("click", (e) => copy(e.target, $("a-self").textContent));

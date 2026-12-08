@@ -5,6 +5,7 @@ import { rpc, validCode } from "./_supabase.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const DEFAULT_INTRO = "Apúntate y deja tus ideas de regalo.";
+export const DRAWN_INTRO = "¡Ya está el sorteo! Abre tu sobre para ver a quién le regalas.";
 
 export async function GET(request) {
   const url = new URL(request.url);
@@ -15,8 +16,9 @@ export async function GET(request) {
   if (!g) return Response.redirect(app, 302);
 
   const title = g.title || "Amigo Invisible";
-  const intro = g.intro || DEFAULT_INTRO;
-  const card = new URL(`/s/${code}/card.png`, url).href;
+  // After the draw the card shows the envelope; its own address, so WhatsApp does not reuse the old picture
+  const intro = g.drawn ? DRAWN_INTRO : g.intro || DEFAULT_INTRO;
+  const card = new URL(`/s/${code}/card.png${g.drawn ? "?sobre" : ""}`, url).href;
   const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>${esc(title)}</title>

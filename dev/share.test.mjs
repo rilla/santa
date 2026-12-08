@@ -66,3 +66,17 @@ test("the card never fetches a photo given as an address", async () => {
     globalThis.fetch = real;
   }
 });
+
+test("after the draw the share page and the card announce it, with the envelope", async () => {
+  const g = await rpc("create_group", { p_title: "Navidad", p_budget: "30 €", p_day: "2026-12-24", p_place: "" });
+  await rpc("admin_add", { p_admin: g.admin, p_names: ["Ana", "Bea", "Carla"] });
+  await rpc("admin_draw", { p_admin: g.admin });
+  const html = await (await share.GET(new Request(`${site}/api/share?code=${g.code}`))).text();
+  assert.ok(html.includes(`<meta property="og:description" content="${share.DRAWN_INTRO}">`));
+  assert.ok(html.includes(`<meta property="og:image" content="${site}/s/${g.code}/card.png?sobre">`), "a new picture address, so WhatsApp does not reuse the old one");
+  const r = await card.GET(new Request(`${site}/api/card?code=${g.code}&sobre`));
+  const png = Buffer.from(await r.arrayBuffer());
+  assert.equal(r.headers.get("content-type"), "image/png");
+  assert.equal(png.readUInt32BE(16), 800);
+  if (process.env.SAVE_CARD) writeFileSync(process.env.SAVE_CARD.replace(/\.png$/, "-sobre.png"), png);
+});
