@@ -35,8 +35,6 @@ class H(BaseHTTPRequestHandler):
             body = re.sub(r'const SUPABASE_URL = "[^"]*"', f'const SUPABASE_URL = "{API_URL}"', body)
             body = re.sub(r'const SUPABASE_KEY = "[^"]*"', f'const SUPABASE_KEY = "{ANON_KEY}"', body)
             body, ctype = body.encode(), "text/html; charset=utf-8"
-        elif path == "/familia.jpg":
-            body, ctype = open(os.path.join(ROOT, "familia.jpg"), "rb").read(), "image/jpeg"
         else:
             return self.send_error(404)
         self.send_response(200)
