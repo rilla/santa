@@ -230,7 +230,7 @@ textarea.grow{resize:none;overflow:hidden}
     <!-- Join -->
     <div class="card" id="v-join" hidden>
       <div class="sec" id="j-here" hidden>
-        <h2 id="j-here-h">Desde este móvil ya se ha apuntado</h2>
+        <h2 id="j-here-h">Desde este dispositivo ya te has apuntado</h2>
         <ul class="people" id="j-here-list"></ul>
       </div>
       <form class="sec" id="j-form">
@@ -382,7 +382,7 @@ textarea.grow{resize:none;overflow:hidden}
     </div>
   </section>
   <!-- At the very end of the page, under the video too on a phone -->
-  <p class="keep" id="me-keep" hidden>¿Vas a abrir el sobre en otro móvil? Guárdate tu enlace: <a id="me-wa" target="_blank" rel="noopener">mándatelo por WhatsApp</a> o <button type="button" id="me-copy">cópialo</button>.</p>
+  <p class="keep" id="me-keep" hidden>¿Vas a abrir el sobre en otro dispositivo? Guárdate tu enlace: <a id="me-wa" target="_blank" rel="noopener">mándatelo por WhatsApp</a> o <button type="button" id="me-copy">cópialo</button>.</p>
 </main>
 
 <script>
@@ -568,7 +568,7 @@ async function viewJoin(code) {
     li.append(n, a); ul.append(li);
   });
   $("j-here").hidden = !here.length;
-  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : here.length > 1 ? "Desde este móvil ya os habéis apuntado" : "Desde este móvil ya te has apuntado";
+  $("j-here-h").textContent = g.drawn ? "¡Ya está el sorteo! ¿Quién eres?" : here.length > 1 ? "Desde este dispositivo ya os habéis apuntado" : "Desde este dispositivo ya te has apuntado";
   const free = g.drawn ? [] : g.free;
   $("j-form").hidden = !free.length;
   $("j-form-h").textContent = here.length ? "¿Eres otra persona? Apúntate aquí" : "¿Quién eres?";
@@ -755,7 +755,7 @@ function renderAdmin(a) {
 
   const n = a.people.length, out = a.people.filter((p) => !p.claimed).length;
   $("a-note").textContent = g.drawn
-    ? "¡Sorteo hecho! Avisa al grupo: cada uno abre su enlace (o el del grupo, desde el móvil con el que entró) y verá su sobre."
+    ? "¡Sorteo hecho! Avisa al grupo: cada uno abre su enlace (o el del grupo, desde el dispositivo con el que se apuntó) y verá su sobre."
       + (out ? " A quien no se apuntó, mándale su enlace con «Su enlace»: desde el enlace del grupo ya no se puede." : "")
     : n < 3 ? "Cuando haya al menos 3 personas en la lista podrás sortear."
     : out ? "Puedes sortear ya: entra toda la lista. Pero " + (out === 1 ? "1 persona no se ha" : out + " personas no se han") + " apuntado; después del sorteo tendrás que mandarles su enlace."
@@ -767,7 +767,7 @@ function renderAdmin(a) {
   $("a-undo").hidden = $("a-redo-note").hidden = !g.drawn;
   $("a-tell").hidden = !g.drawn;
   $("a-tell-wa").href = wa((redrawn ? "¡Ojo! He repetido el sorteo del " + t + ": lo que visteis antes ya no vale. Volved a abrir vuestro sobre." : "¡Ya está hecho el sorteo del " + t + "! Abrid vuestro sobre para ver a quién le regaláis y sus ideas.")
-    + " Abridlo con vuestro enlace personal o con este, desde el móvil con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join);
+    + " Abridlo con vuestro enlace personal o con este, desde el dispositivo con el que os apuntasteis. Si no os funciona, pedidme el vuestro:\n" + join);
 }
 let redrawn = false;
 $("a-self-copy").addEventListener("click", (e) => copy(e.target, $("a-self").textContent));
